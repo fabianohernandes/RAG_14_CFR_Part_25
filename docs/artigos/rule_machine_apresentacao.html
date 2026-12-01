@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rule Machine — RAG de Certificação Aeronáutica · 14 CFR Part 25</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,black&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2433;          /* azul-ardósia profundo (texto) */
+    --ink-soft:#46506a;
+    --paper:#f3efe6;        /* papel quente */
+    --paper-deep:#e9e3d5;
+    --line:#cdc4b0;         /* hairline de arquivo */
+    --blueprint:#27405e;    /* azul blueprint */
+    --blueprint-deep:#16273c;
+    --amber:#b4622b;        /* âmbar de marcação */
+    --amber-soft:#cf8a4e;
+    --good:#3d6655;
+    --white:#fbfaf6;
+    --shadow:rgba(22,39,60,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Spline Sans',system-ui,sans-serif;
+    font-size:17px;line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--amber);color:var(--white)}
+
+  /* ---------- LAYOUT ---------- */
+  .shell{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+
+  /* ---------- SIDEBAR ---------- */
+  aside{
+    position:sticky;top:0;height:100vh;
+    background:var(--blueprint-deep);
+    color:#cdd6e3;
+    padding:34px 26px;
+    display:flex;flex-direction:column;
+    border-right:1px solid var(--blueprint);
+    overflow-y:auto;
+  }
+  .brand{display:flex;flex-direction:column;gap:3px;margin-bottom:34px}
+  .brand .mark{
+    font-family:'Spline Sans Mono',monospace;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--amber-soft);
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;font-weight:600;
+    font-size:27px;line-height:1.05;color:var(--white);
+    letter-spacing:-.01em;
+  }
+  .brand .sub{font-size:12.5px;color:#8595ad;margin-top:5px;font-family:'Spline Sans Mono',monospace}
+
+  nav.toc{display:flex;flex-direction:column;gap:1px;flex:1}
+  nav.toc a{
+    color:#aab7c9;text-decoration:none;font-size:14.5px;
+    padding:9px 12px;border-radius:7px;
+    display:flex;align-items:baseline;gap:11px;
+    transition:background .18s,color .18s;
+  }
+  nav.toc a .n{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;
+    color:#5e6f8a;min-width:20px;
+  }
+  nav.toc a:hover{background:rgba(255,255,255,.05);color:var(--white)}
+  nav.toc a.active{background:var(--blueprint);color:var(--white)}
+  nav.toc a.active .n{color:var(--amber-soft)}
+
+  .aside-foot{
+    margin-top:26px;padding-top:20px;border-top:1px solid var(--blueprint);
+    font-size:12px;color:#6f7e96;line-height:1.5;font-family:'Spline Sans Mono',monospace;
+  }
+  .aside-foot strong{color:#9fb0c6;font-weight:500}
+
+  /* ---------- MAIN ---------- */
+  main{max-width:860px;padding:0 64px}
+  section{padding:78px 0;border-bottom:1px solid var(--line)}
+  section:last-child{border-bottom:none}
+
+  .eyebrow{
+    font-family:'Spline Sans Mono',monospace;
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--amber);margin-bottom:16px;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--amber)}
+
+  h2{
+    font-family:'Fraunces',serif;font-weight:600;
+    font-size:40px;line-height:1.08;letter-spacing:-.015em;
+    margin-bottom:22px;color:var(--ink);
+  }
+  h3{
+    font-family:'Fraunces',serif;font-weight:600;font-size:23px;
+    margin:34px 0 12px;letter-spacing:-.01em;
+  }
+  p{margin-bottom:17px;color:var(--ink-soft)}
+  p strong{color:var(--ink);font-weight:600}
+  a.inline{color:var(--amber);text-decoration:none;border-bottom:1px solid var(--amber-soft)}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding-top:96px;padding-bottom:64px;border-bottom:1px solid var(--line);
+  }
+  .hero-mark{
+    font-family:'Spline Sans Mono',monospace;font-size:12px;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--amber);
+    margin-bottom:24px;
+  }
+  .hero h2{
+    font-size:58px;line-height:1.02;font-weight:600;letter-spacing:-.025em;
+    margin-bottom:26px;
+  }
+  .hero h2 em{font-style:italic;color:var(--blueprint);font-weight:500}
+  .hero .lede{
+    font-size:21px;line-height:1.5;color:var(--ink-soft);max-width:680px;
+    margin-bottom:36px;
+  }
+  .hero .lede b{color:var(--ink);font-weight:600}
+
+  .stat-row{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    background:var(--white);margin-top:8px;
+  }
+  .stat{padding:22px 20px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:none}
+  .stat .num{
+    font-family:'Fraunces',serif;font-weight:600;font-size:34px;
+    color:var(--blueprint);line-height:1;letter-spacing:-.02em;
+  }
+  .stat .lbl{
+    font-family:'Spline Sans Mono',monospace;font-size:11.5px;
+    color:var(--ink-soft);margin-top:8px;letter-spacing:.02em;
+  }
+
+  /* ---------- CALLOUT ---------- */
+  .callout{
+    background:var(--white);border:1px solid var(--line);
+    border-left:3px solid var(--amber);border-radius:10px;
+    padding:24px 26px;margin:26px 0;
+  }
+  .callout.blue{border-left-color:var(--blueprint)}
+  .callout .ct-label{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--amber);
+    margin-bottom:9px;
+  }
+  .callout.blue .ct-label{color:var(--blueprint)}
+  .callout p:last-child{margin-bottom:0}
+
+  /* ---------- PILLAR CARDS ---------- */
+  .pillars{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+  .pillar{
+    display:grid;grid-template-columns:46px 1fr auto;gap:18px;align-items:start;
+    background:var(--white);border:1px solid var(--line);border-radius:11px;
+    padding:22px 24px;transition:border-color .2s,transform .2s;
+  }
+  .pillar:hover{border-color:var(--blueprint);transform:translateX(3px)}
+  .pillar .pn{
+    font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:600;
+    color:var(--white);background:var(--blueprint);
+    width:36px;height:36px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pillar .pbody h4{
+    font-family:'Fraunces',serif;font-size:19px;font-weight:600;margin-bottom:4px;
+  }
+  .pillar .pbody p{font-size:14.5px;margin-bottom:0;line-height:1.55}
+  .pillar .pstat{
+    font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--good);
+    white-space:nowrap;font-weight:500;padding-top:3px;
+  }
+  .pillar.future{opacity:.78}
+  .pillar.future .pn{background:var(--paper-deep);color:var(--ink-soft)}
+  .pillar.future .pstat{color:var(--amber)}
+
+  /* ---------- TIMELINE (signature) ---------- */
+  .tl-intro{margin-bottom:8px}
+  .timeline{position:relative;margin:40px 0 8px;padding-left:0}
+  .timeline::before{
+    content:"";position:absolute;left:148px;top:8px;bottom:8px;width:2px;
+    background:linear-gradient(var(--blueprint),var(--amber));
+  }
+  .era{margin-bottom:8px}
+  .era-tag{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--amber);
+    margin:30px 0 14px 168px;
+  }
+  .tlrow{
+    position:relative;display:grid;grid-template-columns:148px 1fr;
+    gap:34px;padding:13px 0;align-items:start;
+  }
+  .tlrow .when{
+    text-align:right;font-family:'Spline Sans Mono',monospace;
+  }
+  .tlrow .when .yr{font-size:19px;font-weight:600;color:var(--ink)}
+  .tlrow .when .amdt{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .tlrow::before{
+    content:"";position:absolute;left:142px;top:19px;
+    width:13px;height:13px;border-radius:50%;
+    background:var(--paper);border:2.5px solid var(--blueprint);z-index:2;
+  }
+  .tlrow.major::before{background:var(--amber);border-color:var(--amber);width:15px;height:15px;left:141px}
+  .tlrow .what h4{
+    font-family:'Fraunces',serif;font-size:18px;font-weight:600;
+    margin-bottom:3px;line-height:1.25;
+  }
+  .tlrow .what p{font-size:14px;margin-bottom:6px;line-height:1.5}
+  .tlrow .what .meta{
+    font-family:'Spline Sans Mono',monospace;font-size:11.5px;color:var(--blueprint);
+    display:flex;gap:14px;flex-wrap:wrap;
+  }
+  .tlrow .what .meta span{display:inline-flex;gap:5px}
+  .tlrow .what .meta b{color:var(--ink-soft);font-weight:400}
+  .hook{
+    margin-top:9px;font-size:13px;color:var(--amber);
+    background:rgba(180,98,43,.07);border-radius:6px;padding:8px 12px;
+    border-left:2px solid var(--amber);line-height:1.45;
+  }
+  .hook .ht{font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:2px;opacity:.8}
+
+  /* ---------- DATA / METHOD ---------- */
+  .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .mcard{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:22px 24px}
+  .mcard h4{font-family:'Fraunces',serif;font-size:18px;margin-bottom:8px}
+  .mcard p{font-size:14px;margin-bottom:0;line-height:1.55}
+  .mcard .tag{font-family:'Spline Sans Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--blueprint);display:block;margin-bottom:9px}
+
+  /* code chip */
+  .chip{
+    font-family:'Spline Sans Mono',monospace;font-size:13px;
+    background:var(--paper-deep);color:var(--blueprint-deep);
+    padding:2px 7px;border-radius:5px;border:1px solid var(--line);
+  }
+
+  /* roadmap */
+  .road{list-style:none;counter-reset:r;margin-top:10px}
+  .road li{
+    counter-increment:r;display:grid;grid-template-columns:40px 1fr;gap:16px;
+    padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline;
+  }
+  .road li:last-child{border-bottom:none}
+  .road li::before{
+    content:counter(r,decimal-leading-zero);
+    font-family:'Spline Sans Mono',monospace;font-size:13px;color:var(--amber);font-weight:600;
+  }
+  .road li .rt{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--ink)}
+  .road li .rd{font-size:14px;color:var(--ink-soft);margin-top:2px}
+  .road li .rstatus{font-family:'Spline Sans Mono',monospace;font-size:11px;margin-top:5px;display:inline-block}
+  .road li.done .rstatus{color:var(--good)}
+  .road li.now .rstatus{color:var(--amber)}
+  .road li.next .rstatus{color:var(--ink-soft)}
+
+  /* footer */
+  footer{padding:48px 0 80px;color:var(--ink-soft);font-size:13.5px;font-family:'Spline Sans Mono',monospace;line-height:1.7}
+  footer .fr{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;padding-top:24px;border-top:1px solid var(--line)}
+
+  /* responsive */
+  @media(max-width:980px){
+    .shell{grid-template-columns:1fr}
+    aside{position:static;height:auto;flex-direction:column;border-right:none;border-bottom:1px solid var(--blueprint)}
+    nav.toc{flex-direction:row;flex-wrap:wrap;gap:4px}
+    nav.toc a{font-size:13px;padding:7px 10px}
+    nav.toc a .n{display:none}
+    main{padding:0 28px}
+    .hero h2{font-size:40px}
+    .stat-row{grid-template-columns:1fr 1fr}
+    .stat:nth-child(2){border-right:none}
+    .method-grid{grid-template-columns:1fr}
+    .timeline::before{left:96px}
+    .tlrow{grid-template-columns:96px 1fr;gap:20px}
+    .tlrow::before{left:90px}
+    .tlrow.major::before{left:89px}
+    .era-tag{margin-left:116px}
+  }
+  @media(max-width:560px){
+    .stat-row{grid-template-columns:1fr;}
+    .stat{border-right:none;border-bottom:1px solid var(--line)}
+    .stat:last-child{border-bottom:none}
+    .pillar{grid-template-columns:1fr;gap:10px}
+    .timeline::before{display:none}
+    .tlrow{grid-template-columns:1fr;gap:6px}
+    .tlrow::before{display:none}
+    .tlrow .when{text-align:left;display:flex;gap:10px;align-items:baseline}
+    .era-tag{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="brand">
+      <span class="mark">Projeto · Piloto ANAC</span>
+      <h1>Rule Machine</h1>
+      <span class="sub">RAG · 14 CFR Part 25</span>
+    </div>
+    <nav class="toc" id="toc">
+      <a href="#visao"><span class="n">01</span>A visão</a>
+      <a href="#problema"><span class="n">02</span>O problema</a>
+      <a href="#abordagem"><span class="n">03</span>A abordagem</a>
+      <a href="#temos"><span class="n">04</span>O que já temos</a>
+      <a href="#prova"><span class="n">05</span>Prova: §25.571</a>
+      <a href="#licao"><span class="n">06</span>A lição</a>
+      <a href="#rumo"><span class="n">07</span>O rumo</a>
+    </nav>
+    <div class="aside-foot">
+      <strong>Fonte primária:</strong> FAA DRS<br>
+      via API oficial<br><br>
+      <strong>Status:</strong> fundação<br>
+      assentada · em expansão
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO -->
+    <header class="hero" id="visao">
+      <div class="hero-mark">Inteligência regulatória · Certificação aeronáutica</div>
+      <h2>Uma regra não é um texto.<br>É <em>a história</em> de como aprendemos.</h2>
+      <p class="lede">
+        O <b>Rule Machine</b> é um sistema que entende a regulação aeronáutica como ela
+        realmente é: uma estrutura viva que evolui por décadas, emenda após emenda, cada
+        mudança motivada por um <b>NPRM</b>, uma descoberta de engenharia — e, com frequência,
+        um acidente. Começamos pelo <b>14 CFR Part 25</b> como piloto para a ANAC.
+      </p>
+      <div class="stat-row">
+        <div class="stat"><div class="num">1.247</div><div class="lbl">seções × emendas (FAR)</div></div>
+        <div class="stat"><div class="num">181</div><div class="lbl">NPRMs com texto íntegro</div></div>
+        <div class="stat"><div class="num">1.986</div><div class="lbl">relações no grafo</div></div>
+        <div class="stat"><div class="num">58</div><div class="lbl">anos rastreados na §25.571</div></div>
+      </div>
+    </header>
+
+    <!-- PROBLEMA -->
+    <section id="problema">
+      <div class="eyebrow">O problema</div>
+      <h2>O “o quê” é fácil. O “porquê” se perde.</h2>
+      <p>
+        Qualquer base de dados diz <strong>o que</strong> uma regra exige hoje. O que se perde —
+        e o que de fato importa para certificação — é a <strong>trajetória</strong>: por que o
+        requisito ficou assim, qual emenda mudou o quê, qual proposta a motivou, e qual evento
+        do mundo real forçou a mudança.
+      </p>
+      <p>
+        Um engenheiro de certificação não pergunta apenas “qual é a regra?”. Ele pergunta
+        “<strong>por que</strong> ela é assim, e o que ela exigia quando a aeronave foi
+        certificada?”. Responder isso exige reconstruir décadas de evolução regulatória a partir
+        da fonte primária — não de resumos de segunda mão.
+      </p>
+      <div class="callout">
+        <div class="ct-label">A aposta central</div>
+        <p>
+          Modelos de linguagem, sozinhos, <strong>inventam o “porquê histórico”</strong> quando o
+          dado não existe — preenchem lacunas com memória de treino, que erra. A resposta não é um
+          modelo maior: é uma <strong>base estruturada</strong> onde a evolução já está montada, e
+          o modelo apenas interpreta o que está ali.
+        </p>
+      </div>
+    </section>
+
+    <!-- ABORDAGEM -->
+    <section id="abordagem">
+      <div class="eyebrow">A abordagem</div>
+      <h2>O valor está na estrutura, não na busca.</h2>
+      <p>
+        A intuição comum sobre “RAG” é vetorizar tudo e deixar a busca semântica achar. Nossa tese
+        é mais precisa: quando o arcabouço é <strong>bem estruturado</strong>, recuperar deixa de
+        ser caça e vira <strong>navegação</strong>. O modelo não procura — ele percorre um grafo
+        onde regra, emenda, proposta e processo já estão ligados.
+      </p>
+      <div class="method-grid">
+        <div class="mcard">
+          <span class="tag">Camada 1 · Documentos</span>
+          <h4>Um índice por tipo</h4>
+          <p>Cada tipo de documento (FAR, NPRM, AC, Special Condition…) vira um índice próprio, com
+          os campos nativos da fonte e o texto íntegro. Regra nova = índice novo, sem reescrever nada.</p>
+        </div>
+        <div class="mcard">
+          <span class="tag">Camada 2 · Relações</span>
+          <h4>Um grafo transversal</h4>
+          <p>Uma malha única de arestas (origem → relação → destino) liga tudo, agnóstica de tipo.
+          O agente consulta as relações primeiro, depois busca o conteúdo. A história mora aqui.</p>
+        </div>
+      </div>
+      <div class="callout blue">
+        <div class="ct-label">Como funciona na prática</div>
+        <p>
+          A vetorização é a <strong>porta de entrada</strong> para perguntas difusas (“requisitos
+          sobre trincas em fuselagem” → leva à seção certa). Mas depois que se chega na seção, montar
+          a resposta é navegação determinística do grafo. Por isso é rápido, barato e confiável: os
+          fatos vêm dos dados, não da memória do modelo.
+        </p>
+      </div>
+    </section>
+
+    <!-- O QUE TEMOS -->
+    <section id="temos">
+      <div class="eyebrow">O que já temos</div>
+      <h2>Três pilares assentados, verificados na fonte.</h2>
+      <p>
+        Toda a fundação foi capturada da <strong>fonte primária</strong> — o sistema oficial da FAA
+        (DRS), via API — e cada decisão de modelagem foi verificada contra a tela do regulador antes
+        de virar dado. Nada por aproximação.
+      </p>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pn">FAR</div>
+          <div class="pbody">
+            <h4>Camada FAR — completa</h4>
+            <p>Cada seção em cada emenda como um documento próprio (versão-como-documento), com o
+            texto regulatório real, hierarquia uniforme e todas as exceções da fonte tratadas.</p>
+          </div>
+          <div class="pstat">✓ 1.247 docs · 459 seções</div>
+        </div>
+        <div class="pillar">
+          <div class="pn">NPRM</div>
+          <div class="pbody">
+            <h4>Camada NPRM — completa</h4>
+            <p>As propostas de regra com texto íntegro, agrupadas por processo (docket), com seus
+            tipos distintos: proposta, extensão, retirada, continuação. Datas completas.</p>
+          </div>
+          <div class="pstat">✓ 181 docs · 153 dockets</div>
+        </div>
+        <div class="pillar">
+          <div class="pn">⇄</div>
+          <div class="pbody">
+            <h4>Cruzamento FAR ↔ NPRM — concluído</h4>
+            <p>A malha que liga cada emenda à proposta que a motivou e ao processo inteiro de
+            rulemaking. Também registra o que foi proposto mas <em>não</em> virou regra.</p>
+          </div>
+          <div class="pstat">✓ 1.986 relações</div>
+        </div>
+        <div class="pillar future">
+          <div class="pn">CAR</div>
+          <div class="pbody">
+            <h4>Camada CAR 4b — em sondagem</h4>
+            <p>A pré-história. O ancestral do Part 25 (Civil Air Regulations, pré-1965), onde nasce
+            o fail-safe que a §25.571 herdou. Estrutura já mapeada na fonte.</p>
+          </div>
+          <div class="pstat">◷ próximo</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROVA: 25.571 -->
+    <section id="prova">
+      <div class="eyebrow">Prova de conceito</div>
+      <h2>§ 25.571 — 58 anos em uma linha.</h2>
+      <p class="tl-intro">
+        Testamos a base num requisito que conhecemos a fundo: a <span class="chip">§ 25.571</span>,
+        <em>Damage-tolerance and fatigue evaluation of structure</em> — a seção mais didática do
+        Part 25 para ver a regulação <strong>aprender com a tragédia</strong>. Toda a linha do tempo
+        abaixo foi reconstruída <strong>sem busca vetorial</strong>: pura navegação do grafo, a
+        partir dos dados locais. Os textos entre aspas são transcrições da fonte.
+      </p>
+
+      <div class="timeline">
+
+        <div class="era-tag">Era 1 — Fadiga &amp; fail-safe · herdados do CAR&nbsp;4</div>
+
+        <div class="tlrow">
+          <div class="when"><div class="yr">1965</div><div class="amdt">Initial</div></div>
+          <div class="what">
+            <h4>Nasce a avaliação de fadiga</h4>
+            <p>Estrutura avaliada por resistência à fadiga <em>ou</em> por fail-safe — a falha
+            tolerável de um único elemento principal. Já exige ensaio de pressurização cíclica.</p>
+            <div class="meta"><span><b>NPRM</b> 64-28</span><span><b>docket</b> 5066</span></div>
+            <div class="hook"><span class="ht">Gancho histórico · a capturar</span>
+              O fail-safe não nasce aqui — vem do <b>CAR 4</b>, motivado pelos desastres do
+              <b>Comet</b> (1953-54), um avião safe-life cuja falha provou que errar essa premissa é catastrófico.</div>
+          </div>
+        </div>
+
+        <div class="tlrow">
+          <div class="when"><div class="yr">1966</div><div class="amdt">Amdt 25-10</div></div>
+          <div class="what">
+            <h4>Fadiga sônica — a era do jato</h4>
+            <p>A entrada dos jatos traz um modo de falha novo: fadiga acústica do campo de pressão
+            sonora dos motores. A regra reage ao estado da arte da propulsão.</p>
+            <div class="meta"><span><b>NPRM</b> 65-40</span><span><b>“Sonic Fatigue Evaluation”</b></span></div>
+          </div>
+        </div>
+
+        <div class="era-tag">Era 2 — A virada para damage-tolerance</div>
+
+        <div class="tlrow major">
+          <div class="when"><div class="yr">1978</div><div class="amdt">Amdt 25-45</div></div>
+          <div class="what">
+            <h4>De “tolere uma falha” para “tolere o dano”</h4>
+            <p>O título muda. A premissa deixa de ser a falha de um elemento e passa a mapear
+            <em>onde a estrutura vai trincar, como a trinca cresce, e a resistência residual</em>.
+            A inspeção vira condição de certificação (elo com a §25.1529). Safe-life vira exceção.</p>
+            <div class="meta"><span><b>NPRM</b> 77-15</span><span><b>cita</b> AC 25.571-1</span></div>
+            <div class="hook"><span class="ht">Gancho histórico · a capturar</span>
+              Damage-tolerance não nasce na FAA — nasce na <b>USAF</b> (acidente de F-104, ~1970-71).
+              A aviação civil adota depois, via comunidade e eventos como <b>Lusaka</b> (1977). A 25-45 ratifica.</div>
+          </div>
+        </div>
+
+        <div class="era-tag">Era 3 — Widespread Fatigue Damage</div>
+
+        <div class="tlrow major">
+          <div class="when"><div class="yr">1998</div><div class="amdt">Amdt 25-96</div></div>
+          <div class="what">
+            <h4>Dano de fadiga generalizado entra na regra</h4>
+            <p>Não a trinca isolada, mas a degradação simultânea de múltiplos sítios que anula a
+            redundância fail-safe. Passa a exigir <em>prova por ensaio de fadiga em escala real</em>.</p>
+            <div class="meta"><span><b>NPRM</b> 93-9</span><span><b>docket</b> 27358</span></div>
+            <div class="hook"><span class="ht">Gancho histórico · alta prioridade</span>
+              Resposta direta ao <b>Aloha 243</b> (1988): o 737 que perdeu o teto em voo por
+              <b>multiple-site damage</b> — exatamente o mecanismo que o fail-safe clássico não cobria.</div>
+          </div>
+        </div>
+
+        <div class="era-tag">Era 4 — Limit of Validity</div>
+
+        <div class="tlrow major">
+          <div class="when"><div class="yr">2011</div><div class="amdt">Amdt 25-132</div></div>
+          <div class="what">
+            <h4>Nasce o LOV — prazo de validade estrutural</h4>
+            <p>Cada projeto passa a declarar, na seção de limitações, <em>até quantos ciclos</em> os
+            dados de engenharia garantem ausência de fadiga generalizada. Confirmado no texto da fonte.</p>
+            <div class="meta"><span><b>NPRM</b> 93-9</span><span><b>WFD Final Rule</b></span></div>
+          </div>
+        </div>
+
+        <div class="tlrow">
+          <div class="when"><div class="yr">2023</div><div class="amdt">Amdt 25-148</div></div>
+          <div class="what">
+            <h4>A versão vigente — herda e refina</h4>
+            <p>Acrescenta “defeitos de fabricação” às causas e dobra a margem provisória de operação
+            antes do ensaio completo. Refinamento, não ruptura.</p>
+            <div class="meta"><span><b>status</b> Current</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout">
+        <div class="ct-label">O que a prova mostrou</div>
+        <p>
+          A base acertou o <strong>“o quê”</strong> e o <strong>“quando”</strong> com precisão de
+          fonte primária — texto real, emenda por emenda. E expôs, com honestidade, onde o
+          <strong>“porquê”</strong> ainda falta: os acidentes (Comet, Aloha, F-104) que tornam a
+          evolução compreensível. Cada um está marcado como gancho a capturar.
+        </p>
+      </div>
+    </section>
+
+    <!-- LICAO -->
+    <section id="licao">
+      <div class="eyebrow">A lição</div>
+      <h2>O que é estruturado, acerta. O que falta, ele inventa.</h2>
+      <p>
+        O teste da §25.571 validou a arquitetura inteira em uma frase. Onde o dado existe na base —
+        as 10 versões, as datas, os NPRMs de cada salto — a resposta saiu com <strong>precisão de
+        fonte primária</strong>. Onde o dado <em>não</em> existe — a origem no CAR, na USAF, a
+        causalidade dos acidentes — o modelo, sozinho, preencheria com memória de treino que erra.
+      </p>
+      <p>
+        Essa é a diferença entre um sistema de certificação <strong>confiável</strong> e um que
+        “parece bom mas inventa”. E aponta o caminho: capturar as camadas que faltam (a pré-história
+        do CAR, a investigação de acidentes) em vez de deixar o modelo improvisar o elo causal.
+      </p>
+      <div class="callout blue">
+        <div class="ct-label">Por que isso importa para a ANAC</div>
+        <p>
+          Um piloto para o Part 25, com método que se prova num requisito conhecido a fundo, tem
+          grande chance de estar certo nos demais. A base é fiel à fonte, rastreável e re-executável
+          — e foi desenhada para crescer para outros tipos de documento e outras autoridades.
+        </p>
+      </div>
+    </section>
+
+    <!-- RUMO -->
+    <section id="rumo">
+      <div class="eyebrow">O rumo</div>
+      <h2>Da fundação ao agente.</h2>
+      <ol class="road">
+        <li class="done">
+          <div>
+            <div class="rt">FAR · NPRM · Cruzamento</div>
+            <div class="rd">As três camadas-base, capturadas e validadas na fonte.</div>
+            <span class="rstatus">✓ concluído</span>
+          </div>
+        </li>
+        <li class="now">
+          <div>
+            <div class="rt">CAR 4b — a pré-história</div>
+            <div class="rd">O ancestral do Part 25, onde nasce o fail-safe. Estrutura já mapeada; em captura.</div>
+            <span class="rstatus">◷ em andamento</span>
+          </div>
+        </li>
+        <li class="next">
+          <div>
+            <div class="rt">Demais tipos de documento</div>
+            <div class="rd">Advisory Circulars, Policies, Special Conditions, ELOS, Exemptions, TCDS — cada um seu índice.</div>
+            <span class="rstatus">→ planejado</span>
+          </div>
+        </li>
+        <li class="next">
+          <div>
+            <div class="rt">Camada de investigação</div>
+            <div class="rd">Acidentes e recomendações (NTSB, USAF, ARAC) — o elo causal de maior valor, hoje ausente.</div>
+            <span class="rstatus">→ planejado</span>
+          </div>
+        </li>
+        <li class="next">
+          <div>
+            <div class="rt">Indexação &amp; agente</div>
+            <div class="rd">Subir a base para busca e construir o agente que navega o grafo e redige com fonte.</div>
+            <span class="rstatus">→ planejado</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <footer>
+      <div class="fr">
+        <div>RULE MACHINE · 14 CFR PART 25<br>Projeto piloto · ANAC</div>
+        <div>Fonte primária: FAA DRS<br>Captura via API oficial · verificada na fonte</div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // scroll-spy do menu lateral
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const map = {};
+  links.forEach(a=>{const id=a.getAttribute('href').slice(1);map[id]=a;});
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(l=>l.classList.remove('active'));
+        map[e.target.id]?.classList.add('active');
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('main section, header.hero').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

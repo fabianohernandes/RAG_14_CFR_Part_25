@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolução da §25.571 — Rule Machine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #1C3A5E;
+    --teal:   #0F6E56;
+    --amber:  #854F0B;
+    --purple: #3C3489;
+    --gray:   #5F5E5A;
+    --lgray:  #F1EFE8;
+    --border: #D3D1C7;
+    --text:   #2C2C2A;
+    --bg:     #FAFAF8;
+    --white:  #FFFFFF;
+    --teal-l: #E1F5EE;
+    --amber-l:#FFF3E0;
+    --purp-l: #EEEDFE;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── CAPA ── */
+  .cover {
+    background: var(--navy);
+    color: white;
+    padding: 3.5rem 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    top: 40px; right: 60px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .cover-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 1rem;
+  }
+  .cover h1 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  .cover h1 span { color: #5DCAA5; }
+  .cover-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    max-width: 520px;
+    margin-bottom: 2rem;
+  }
+  .cover-meta {
+    display: flex; gap: 2rem;
+    font-size: 12px; color: rgba(255,255,255,0.4);
+  }
+  .cover-meta span { color: rgba(255,255,255,0.7); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── ABSTRACT ── */
+  .abstract {
+    border-left: 3px solid var(--navy);
+    padding: 1.25rem 1.5rem;
+    margin: 2.5rem 0;
+    background: var(--white);
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+
+  /* ── 2 COLUNAS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin: 2.5rem 0;
+  }
+
+  /* ── LINHA DO TEMPO ── */
+  .timeline { position: relative; padding-left: 0; }
+  .tl-title {
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray);
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+  .tl-axis {
+    position: absolute; left: 72px; top: 38px; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .tl-item {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 0;
+    position: relative; padding: 4px 0;
+  }
+  .tl-year {
+    width: 62px; text-align: right;
+    font-size: 11px; color: var(--gray);
+    font-family: 'IBM Plex Mono', monospace;
+    flex-shrink: 0;
+  }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); border: 2px solid var(--white);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .tl-dot.big { width: 14px; height: 14px; }
+  .tl-dot.teal   { background: #0F6E56; }
+  .tl-dot.amber  { background: #EF9F27; }
+  .tl-dot.purple { background: #534AB7; }
+  .tl-badge {
+    font-size: 10.5px; padding: 2px 8px;
+    border-radius: 4px; background: var(--lgray);
+    color: var(--gray); font-weight: 500;
+    white-space: nowrap;
+  }
+  .tl-badge.teal   { background: #E1F5EE; color: #085041; }
+  .tl-badge.amber  { background: #FFF3E0; color: #633806; }
+  .tl-badge.purple { background: #EEEDFE; color: #26215C; }
+  .tl-connector {
+    position: absolute; left: 72px;
+    width: 1px; background: var(--border);
+  }
+
+  /* ── SEÇÕES DO ARTIGO ── */
+  .section { margin-bottom: 2.5rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .section-num {
+    font-size: 11px; font-weight: 600;
+    color: var(--white); background: var(--navy);
+    border-radius: 3px; padding: 1px 7px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 1.15rem; font-weight: 600;
+    color: var(--navy); line-height: 1.3;
+  }
+  p { margin-bottom: 0.75rem; text-align: justify; }
+
+  /* ── CAIXA DE CITAÇÃO ── */
+  .quote {
+    margin: 1rem 0;
+    border-left: 4px solid;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 6px 6px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13px; line-height: 1.7;
+    font-style: italic;
+  }
+  .quote.teal   { border-color: #0F6E56; background: #E1F5EE; color: #085041; }
+  .quote.amber  { border-color: #EF9F27; background: #FFF3E0; color: #633806; }
+  .quote.purple { border-color: #534AB7; background: #EEEDFE; color: #26215C; }
+  .quote.navy   { border-color: #1C3A5E; background: #EEF3F8; color: #1C3A5E; }
+  .quote-source {
+    font-size: 10.5px; font-style: normal;
+    color: var(--gray); margin-top: 0.4rem;
+    text-align: right; font-weight: 500;
+  }
+
+  /* ── CAIXA DE CONTEXTO (NPRM) ── */
+  .nprm-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.75rem 0;
+    font-size: 12.5px;
+  }
+  .nprm-label {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--gray); margin-bottom: 0.35rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nprm-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--amber);
+  }
+
+  /* ── DIVISOR ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* ── RODAPÉ ── */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,0.5);
+    padding: 1.5rem 4rem; font-size: 11px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+
+  /* ── AMDT TAG inline ── */
+  .tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 6px; border-radius: 3px;
+    margin-right: 2px; vertical-align: middle;
+  }
+  .tag.teal   { background: #E1F5EE; color: #085041; }
+  .tag.amber  { background: #FFF3E0; color: #633806; }
+  .tag.purple { background: #EEEDFE; color: #26215C; }
+  .tag.gray   { background: var(--lgray); color: var(--gray); }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="cover">
+  <div class="page">
+    <div class="cover-label">Rule Machine · 14 CFR Part 25 · Análise regulatória</div>
+    <h1>Evolução da <span>§ 25.571</span></h1>
+    <p class="cover-sub">Sessenta anos de requisitos de avaliação de fadiga estrutural —
+    da herança do CAR 4b ao Limit of Validity, rastreados por fonte primária.</p>
+    <div class="cover-meta">
+      Versões analisadas: <span>10 emendas (1962–2023)</span>
+      &nbsp;·&nbsp; Ancestral: <span>CAM 4b §4b.270 (1962)</span>
+      &nbsp;·&nbsp; Fonte: <span>DRS/FAA + Final Rule FR 64-13261</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ABSTRACT -->
+<div class="abstract">
+  A §25.571 é um dos requisitos mais complexos do 14 CFR Part 25. Em seis décadas, passou
+  por dez emendas que refletem a evolução do entendimento sobre falha estrutural em aeronaves
+  de categoria transporte: de um enfoque em fadiga cíclica herdado do CAR 4b (1962) para
+  a incorporação do <em>damage-tolerance</em> (1978) e, por fim, a criação do
+  <em>Limit of Validity</em> (LOV) em 2011. Cada mudança foi motivada por acidentes reais,
+  programas de revisão de aeronavegabilidade e harmonização com requisitos militares e
+  europeus — todos rastreáveis nos NPRMs arquivados no DRS/FAA.
+</div>
+
+<!-- 2 COLUNAS -->
+<div class="two-col">
+
+  <!-- COLUNA ESQUERDA: Linha do tempo -->
+  <div class="timeline">
+    <div class="tl-title">Linha do tempo</div>
+    <div class="tl-axis"></div>
+
+    <div class="tl-item">
+      <div class="tl-year">1962</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">CAM 4b §4b.270</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1965</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">Initial · NPRM 64-28</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1966</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-10 · NPRM 65-40</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1970</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-23 · NPRM 68-18</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year" style="font-weight:600;color:#633806">1978</div>
+      <div class="tl-dot big amber"></div>
+      <div class="tl-badge amber">25-45 · NPRM 77-15 ★</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1980</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-54 · NPRM 74-5C</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1990</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-72 · NPRM 84-21</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1996</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-86 · NPRM 94-29</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1998</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-96 · NPRM 93-9</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year" style="font-weight:600;color:#26215C">2011</div>
+      <div class="tl-dot big purple"></div>
+      <div class="tl-badge purple">25-132 · NPRM 93-9 ★</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year" style="font-weight:600;color:#0F6E56">2023</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">25-148 · vigente</div>
+    </div>
+
+    <div style="margin-top:1.5rem;font-size:11px;color:var(--gray);line-height:1.8">
+      <div><span style="color:#0F6E56">●</span> Marco / vigente</div>
+      <div><span style="color:#EF9F27">●</span> Virada de paradigma</div>
+      <div><span style="color:#534AB7">●</span> Novo conceito (LOV)</div>
+      <div style="margin-top:0.5rem;color:#aaa">★ emenda de maior impacto</div>
+    </div>
+  </div>
+
+  <!-- COLUNA DIREITA: Artigo -->
+  <div class="article">
+
+    <!-- 1 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">1</span>
+        <h2>Ancestral: CAM 4b §4b.270 (1962)</h2>
+      </div>
+      <p>O requisito de fadiga estrutural antecede o Part 25. A §4b.270 do <em>Civil
+      Aeronautics Manual 4b</em> foi introduzida pelo Amendment 4b-12 em março de 1962,
+      como resposta direta às lições dos acidentes de fadiga do de Havilland Comet
+      (1953–54) — os primeiros jatos de passageiros, que sofreram falhas catastróficas
+      por fadiga nas janelas pressurizadas. Já previa duas abordagens alternativas:</p>
+      <div class="quote teal">
+        "(a) <strong>Fatigue strength.</strong> The structure shall be shown by analysis
+        and/or tests to be capable of withstanding the repeated loads of variable magnitude
+        expected in service. [...] (b) <strong>Fail safe strength.</strong> It shall be
+        shown by analysis and/or tests that catastrophic failure or excessive structural
+        deformation [...] are not probable after fatigue failure or obvious partial failure
+        of a single principal structural element."
+        <div class="quote-source">CAM 4b §4b.270, Amendment 4b-12 (março 1962)</div>
+      </div>
+      <p>A distinção entre as duas abordagens — analisar a vida útil em fadiga <em>ou</em>
+      garantir que falhas parciais não sejam catastróficas — seria o alicerce de todas as
+      versões posteriores da seção.</p>
+    </div>
+
+    <!-- 2 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">2</span>
+        <h2>Recodificação para §25.571@Initial (1965)</h2>
+      </div>
+      <p>O NPRM 64-28 (maio de 1964, docket 5066) propôs a recodificação integral do
+      CAR Part 4b para o novo Part 25. A motivação declarada era consolidar e modernizar
+      os padrões de aeronavegabilidade para aeronaves de categoria transporte, que haviam
+      crescido em complexidade com a era dos jatos.</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 64-28 · Docket 5066 · maio 1964</div>
+        "The Federal Aviation Agency is considering recodifying present Part 4b of the Civil
+        Air Regulations into Part 25 (New)." A distribution table oficial mapeou
+        §4b.270 → §25.571 e §4b.270-1 → §25.571, absorvendo a policy na regra.
+      </div>
+      <p>A Final Rule FR Doc. 64-13261 (N.E. Halaby, Administrador FAA, dezembro de 1964)
+      formalizou a recodificação com título idêntico ao da §4b.270:
+      <em>"Fatigue evaluation of flight structure."</em> O texto foi herdado quase
+      literalmente, preservando as duas abordagens por mais 13 anos.</p>
+    </div>
+
+    <!-- 3 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">3</span>
+        <h2>Emendas 25-10 e 25-23 (1966–1970): refinamentos iniciais</h2>
+      </div>
+      <p>A Amdt 25-10 (outubro de 1966, NPRM 65-40, docket 7068) abordou especificamente
+      a avaliação de fadiga sônica em aeronaves a jato — um fenômeno novo à época,
+      onde as estruturas próximas aos motores enfrentavam carregamentos acústicos de alta
+      frequência não contemplados no modelo de fadiga clássico.</p>
+      <p>A Amdt 25-23 (maio de 1970, NPRM 68-18, docket 9079) inseriu-se no contexto
+      da primeira grande revisão de aeronavegabilidade da FAA, consolidando requisitos
+      e corrigindo ambiguidades identificadas nos cinco primeiros anos de aplicação
+      do Part 25.</p>
+    </div>
+
+    <!-- 4 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">4</span>
+        <h2>Amdt 25-45 (1978): virada de paradigma — damage-tolerance</h2>
+      </div>
+      <p>A emenda mais significativa da história da §25.571 veio em dezembro de 1978.
+      Sua origem combinou dois vetores: o desenvolvimento do conceito de
+      <em>damage-tolerance</em> pela USAF após o acidente do F-104 (~1970–71), e o
+      acidente da Aloha Airlines em Lusaka (1977), que demonstrou que aeronaves
+      envelhecidas podiam desenvolver falhas inesperadas mesmo após cumprir os critérios
+      de fadiga clássica.</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 77-15 · Docket 16280 · Transport Category Airplane Fatigue Regulatory Review</div>
+        "Recognizing that these developments could warrant some revision of existing fatigue
+        requirement contained in Sections 25.571 and 25.573 of Part 25 [...] the FAA gave
+        notice of its intent to review the structural fatigue and fail-safe-strength evaluation
+        requirements for transport category airplanes."
+      </div>
+      <p>O título passou a ser <em>"Damage-tolerance and fatigue evaluation of structure"</em>,
+      incorporando a exigência de demonstrar que falhas catastróficas por fadiga, corrosão
+      ou danos acidentais seriam evitadas ao longo da vida operacional:</p>
+      <div class="quote amber">
+        "The applicant must show that catastrophic failure due to fatigue, corrosion,
+        manufacturing defects, or accidental damage will be avoided throughout the operational
+        life of the airplane [...] by damage-tolerant or safe-life fatigue evaluation."
+        <div class="quote-source">§25.571, Amdt 25-45 (dezembro 1978)</div>
+      </div>
+      <p>A mudança foi radical: em vez de apenas analisar a vida em fadiga de estruturas
+      íntegras, passou-se a exigir que o projeto tolerasse a presença de danos e permitisse
+      sua detecção por inspeções periódicas antes que causassem falha catastrófica.</p>
+    </div>
+
+    <!-- 5 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">5</span>
+        <h2>Amdts 25-54 a 25-86 (1980–1996): consolidação e refinamentos</h2>
+      </div>
+      <p>A Amdt 25-54 (1980, NPRM 74-5C) resultou do <em>Airworthiness Review Program</em>
+      — uma iniciativa sistemática da FAA para revisar todos os regulamentos à luz da
+      experiência acumulada. A Amdt 25-72 (1990, NPRM 84-21) derivou de um
+      <em>Special Review</em> focado especificamente nos padrões de aeronavegabilidade para
+      aeronaves de categoria transporte, com participação da indústria.</p>
+      <p>A Amdt 25-86 (1996, NPRM 94-29, docket 27902) tratou de
+      cargas de rajada discreta (<em>discrete gust loads</em>), revisando os critérios
+      de carregamento estrutural que alimentam as análises de fadiga. Pequenas mudanças
+      com grande impacto nos cálculos de vida útil.</p>
+    </div>
+
+    <!-- 6 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">6</span>
+        <h2>Amdt 25-132 (2011): nascimento do LOV</h2>
+      </div>
+      <p>O NPRM 93-9 (docket 27358) que motivou a Amdt 25-96 em 1998 carregava uma
+      questão que levaria mais 13 anos para ser totalmente respondida: o que fazer
+      quando aeronaves ultrapassam os limites de projeto originais? A resposta veio
+      na Amdt 25-132, com o conceito de <strong>Limit of Validity (LOV)</strong>.</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 93-9 · Docket 27358 · Fatigue Evaluation of Structure</div>
+        "Regulations related to the fatigue evaluation of airplane structure allowed a choice
+        between safe-life and fail-safe criteria. Safe-life design criteria require the structure
+        to withstand repeated loads of variable magnitude expected during its service life
+        without developing detectable cracks. This requires full-scale fatigue tests [...].
+        Fail-safe design criteria [...] require that if one structural element fails, the
+        remaining structure can withstand [...] the prescribed loads."
+      </div>
+      <p>O LOV passou a definir o número máximo de ciclos ou horas de voo até o qual os
+      dados de engenharia demonstram, de forma auditável, a ausência de
+      <em>widespread fatigue damage</em> (WFD) — deterioração generalizada da estrutura
+      que compromete a capacidade de fail-safe:</p>
+      <div class="quote purple">
+        "The limit of validity of the engineering data that supports the structural
+        maintenance program (hereafter referred to as LOV) must be established. The LOV
+        must be expressed in terms of total accumulated flight cycles or flight hours,
+        or both."
+        <div class="quote-source">§25.571(b)(3), Amdt 25-132 (janeiro 2011)</div>
+      </div>
+      <p>Com o LOV, uma aeronave que atingisse o limite deveria ser retirada de serviço
+      — a menos que uma revisão de engenharia subsequente, com novos testes e análises,
+      permitisse estendê-lo formalmente.</p>
+    </div>
+
+    <!-- 7 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">7</span>
+        <h2>Versão vigente: Amdt 25-148 (2023)</h2>
+      </div>
+      <p>A versão atual, em vigor desde 18 de janeiro de 2023, consolida o arcabouço
+      construído ao longo de 60 anos. A estrutura de abordagens alternativas herdada da
+      §4b.270 de 1962 permanece — now enriquecida com <em>damage-tolerance</em>,
+      LOV e requisitos de harmonização com o EASA CS-25.</p>
+      <p>O título permanece <em>"Damage-tolerance and fatigue evaluation of structure"</em>
+      desde a virada de 1978. O que mudou ao longo das décadas foi a profundidade das
+      exigências, a especificidade dos métodos aceitos e a rastreabilidade dos dados
+      que sustentam cada aprovação de design.</p>
+    </div>
+
+    <hr>
+    <p style="font-size:11px;color:var(--gray);line-height:1.6">
+      <strong>Fontes:</strong> DRS/FAA — far_sections.jsonl (1.247 docs) ·
+      nprm.jsonl (181 NPRMs) · cam4b_sections.jsonl (441 seções) ·
+      relacoes_far_nprm.jsonl (2.249 arestas). Mapa de recodificação:
+      Final Rule FR Doc. 64-13261 (N.E. Halaby, dezembro de 1964).
+      Gerado por <strong>Rule Machine</strong>.
+    </p>
+
+  </div><!-- /article -->
+</div><!-- /two-col -->
+</div><!-- /page -->
+
+<footer>
+  <div>
+    <strong>Rule Machine</strong> · Análise regulatória 14 CFR Part 25
+  </div>
+  <div>§25.571 · 10 emendas · 1962–2023 · Fonte primária: DRS/FAA</div>
+</footer>
+
+</body>
+</html>

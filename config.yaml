@@ -1,0 +1,92 @@
+# RAG_14_CFR_Part_25 - parametros do sistema
+# Segredos NUNCA aqui: use ${VAR} -> lido do .env (ver .env.example)
+# Sintaxe: ${VAR} ou ${VAR:-default}
+
+project:
+  name: RAG_14_CFR_Part_25
+  language: pt-BR
+
+paths:                       # relativos a raiz do repo
+  corpus_dir: data/part25    # corpus Camada 1 (~4.350 docs)
+  processed_dir: data/processed
+  articles_dir: output/artigos
+  templates_dir: src/llm/templates
+  logs_dir: logs
+
+# ---------------- Ingestao: DRS/FAA ----------------
+drs:
+  base_url: https://drs.faa.gov/api/drs/data-pull
+  api_key: ${DRS_API_KEY}
+  auth_header: x-api-key
+  request_delay_s: 0.5
+  max_retries: 3
+  timeout_s: 90
+  doctypes:                  # codigos oficiais DRS
+    far: FAR
+    nprm: NPRM
+    final_rules: CFRFRSFAR
+    sc_final: SCFINAL
+    sc_proposed: SCPROPOSED
+    elos: ELOS
+    exemption: EXEMPTION
+    ac: AC
+    air_policy: AIR_POLICY
+
+ocr:
+  poppler_path: ${POPPLER_PATH:-C:\Program Files\poppler-26.02.0\Library\bin}
+  tesseract_cmd: ${TESSERACT_CMD:-C:\Program Files\Tesseract-OCR\tesseract.exe}
+  dpi: 300
+  lang: eng
+
+# ---------------- Chunking ----------------
+chunking:
+  strategy: section          # section = respeita paragrafos (a)(1)(i) da regra; fallback: tokens
+  max_tokens: 800
+  overlap_tokens: 100
+  min_tokens: 50
+
+# ---------------- Embeddings ----------------
+embeddings:
+  provider: elasticsearch    # inference endpoint do proprio cluster (semantic_text, ES >= 8.15)
+  inference_id: ${ES_INFERENCE_ID:-.multilingual-e5-small-elasticsearch}
+  dims: 384
+
+# ---------------- Vector DB: Elasticsearch (lab-anac) ----------------
+elasticsearch:
+  url: ${ES_URL}
+  api_key: ${ES_API_KEY}
+  ca_certs: ${ES_CA_CERTS:-}
+  verify_certs: true
+  request_timeout_s: 60
+  index_prefix: rag-part25
+  indices:
+    documents: rag-part25-docs     # 1 doc DRS = 1 registro (metadados + texto)
+    chunks: rag-part25-chunks      # chunks + semantic_text
+  bulk_size: 200
+
+# ---------------- Retrieval ----------------
+retrieval:
+  top_k: 8
+  hybrid: true               # BM25 + semantico, fusao RRF
+  rrf_rank_constant: 60
+  rerank: false
+
+# ---------------- LLM ----------------
+llm:
+  anthropic:
+    api_key: ${ANTHROPIC_API_KEY}
+    model: claude-sonnet-4-6
+    max_tokens: 16000
+    temperature: 0.2
+  gemini:                    # uso em IDE (Continue.dev); nao usado no pipeline
+    api_key: ${GEMINI_API_KEY}
+    model: gemini-2.5-pro
+  cache:
+    enabled: true
+    dir: data/cache/llm
+
+# ---------------- API / portal ----------------
+api:
+  host: 127.0.0.1
+  port: 8000
+  cors_origins: ["http://localhost:8000"]

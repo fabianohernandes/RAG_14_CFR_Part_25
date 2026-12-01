@@ -1,0 +1,44 @@
+# --- segredos ---
+apikey.txt
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.venv_old/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- dados pesados (corpus publico, re-baixavel via scripts) ---
+data/**/*.pdf
+data/**/*.PDF
+data/processed/
+data/cache/
+*.zip
+
+# --- temporarios / paginas salvas ---
+_temp/
+Temp/
+docs/htmls_secoes/
+~$*
+data/part25/avulsos/
+
+# --- runtime ---
+logs/
+drs_test_out/
+migracao_log.txt
+requirements-freeze.txt
+
+# --- IDE / SO ---
+.vscode/*
+!.vscode/settings.json
+.idea/
+Thumbs.db
+desktop.ini

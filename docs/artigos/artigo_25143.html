@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolução da §25.143 — Rule Machine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #1C3A5E;
+    --teal:   #0F6E56;
+    --coral:  #993C1D;
+    --blue:   #185FA5;
+    --gray:   #5F5E5A;
+    --lgray:  #F1EFE8;
+    --border: #D3D1C7;
+    --text:   #2C2C2A;
+    --bg:     #FAFAF8;
+    --white:  #FFFFFF;
+    --teal-l: #E1F5EE;
+    --coral-l:#FAECE7;
+    --blue-l: #E6F1FB;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── CAPA ── */
+  .cover {
+    background: linear-gradient(135deg, #0F2D4A 0%, #1C3A5E 60%, #185FA5 100%);
+    color: white;
+    padding: 3.5rem 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 2rem;
+    align-items: end;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .cover-label {
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: rgba(255,255,255,0.5);
+    margin-bottom: 1rem;
+  }
+  .cover h1 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 2.6rem; font-weight: 600;
+    line-height: 1.15; margin-bottom: 0.75rem;
+  }
+  .cover h1 span { color: #85B7EB; }
+  .cover-sub {
+    font-size: 15px; color: rgba(255,255,255,0.7);
+    max-width: 480px; margin-bottom: 2rem;
+  }
+  .cover-meta {
+    font-size: 12px; color: rgba(255,255,255,0.4);
+    line-height: 2;
+  }
+  .cover-meta span { color: rgba(255,255,255,0.75); }
+
+  /* ── PÍLULAS DE VERSÃO (capa) ── */
+  .cover-versions {
+    display: flex; flex-direction: column; gap: 8px;
+    align-self: center;
+  }
+  .cv-item {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 8px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .cv-item.highlight {
+    background: rgba(133,183,235,0.2);
+    border-color: rgba(133,183,235,0.4);
+  }
+  .cv-amdt { font-size: 12px; font-weight: 600; color: white; }
+  .cv-year { font-size: 11px; color: rgba(255,255,255,0.5); font-family: 'IBM Plex Mono', monospace; }
+  .cv-tag {
+    font-size: 9px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 2px 6px; border-radius: 3px;
+  }
+  .cv-tag.new  { background: rgba(93,202,165,0.3); color: #9FE1CB; }
+  .cv-tag.now  { background: rgba(93,202,165,0.5); color: white; }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── ABSTRACT ── */
+  .abstract {
+    border-left: 3px solid var(--blue);
+    padding: 1.25rem 1.5rem;
+    margin: 2.5rem 0;
+    background: var(--white);
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+
+  /* ── NÚCLEO PERMANENTE ── */
+  .core-box {
+    background: var(--white);
+    border: 1.5px solid var(--navy);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+  .core-label {
+    position: absolute; top: -10px; left: 16px;
+    background: var(--navy); color: white;
+    font-size: 10px; font-weight: 600;
+    padding: 2px 10px; border-radius: 3px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .core-box p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; line-height: 1.7;
+    color: var(--navy); text-align: left;
+  }
+
+  /* ── 2 COLUNAS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin: 2.5rem 0;
+  }
+
+  /* ── LINHA DO TEMPO ── */
+  .timeline { position: relative; }
+  .tl-title {
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray);
+    margin-bottom: 1.25rem; font-weight: 600;
+  }
+  .tl-axis {
+    position: absolute; left: 52px; top: 38px; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .tl-item {
+    display: flex; align-items: center;
+    gap: 10px; padding: 5px 0; position: relative;
+  }
+  .tl-year {
+    width: 42px; text-align: right;
+    font-size: 11px; color: var(--gray);
+    font-family: 'IBM Plex Mono', monospace; flex-shrink: 0;
+  }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); border: 2px solid var(--bg);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .tl-dot.big { width: 14px; height: 14px; }
+  .tl-dot.teal  { background: #0F6E56; }
+  .tl-dot.blue  { background: #185FA5; }
+  .tl-dot.coral { background: #993C1D; }
+  .tl-badge {
+    font-size: 10px; padding: 2px 7px;
+    border-radius: 4px; background: var(--lgray);
+    color: var(--gray); font-weight: 500;
+    white-space: nowrap; line-height: 1.6;
+  }
+  .tl-badge.teal  { background: #E1F5EE; color: #085041; }
+  .tl-badge.blue  { background: #E6F1FB; color: #0C447C; }
+  .tl-badge.coral { background: #FAECE7; color: #4A1B0C; }
+
+  /* ── SEÇÕES ── */
+  .section { margin-bottom: 2.25rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .section-num {
+    font-size: 11px; font-weight: 600; color: white;
+    background: var(--navy); border-radius: 3px;
+    padding: 1px 7px; letter-spacing: 0.02em; flex-shrink: 0;
+  }
+  h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 1.12rem; font-weight: 600;
+    color: var(--navy); line-height: 1.3;
+  }
+  p { margin-bottom: 0.75rem; text-align: justify; }
+
+  .quote {
+    margin: 1rem 0; border-left: 4px solid;
+    padding: 0.9rem 1.1rem; border-radius: 0 6px 6px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13px; line-height: 1.7; font-style: italic;
+  }
+  .quote.teal  { border-color: #0F6E56; background: #E1F5EE; color: #085041; }
+  .quote.blue  { border-color: #185FA5; background: #E6F1FB; color: #0C447C; }
+  .quote.coral { border-color: #993C1D; background: #FAECE7; color: #4A1B0C; }
+  .quote.navy  { border-color: #1C3A5E; background: #EEF3F8; color: #1C3A5E; }
+  .quote-source {
+    font-size: 10.5px; font-style: normal; color: var(--gray);
+    margin-top: 0.4rem; text-align: right; font-weight: 500;
+  }
+
+  .nprm-box {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.9rem 1.1rem;
+    margin: 0.75rem 0; font-size: 12.5px; line-height: 1.65;
+  }
+  .nprm-label {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--gray); margin-bottom: 0.35rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nprm-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue);
+  }
+
+  /* ── MUDANÇA INCREMENTAL ── */
+  .delta {
+    display: flex; gap: 1rem;
+    margin: 0.75rem 0;
+    font-size: 12.5px;
+  }
+  .delta-before, .delta-after {
+    flex: 1; padding: 0.65rem 0.9rem;
+    border-radius: 5px; line-height: 1.6;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+  }
+  .delta-before { background: #FEF2F2; color: #7F1D1D; border: 1px solid #FCA5A5; }
+  .delta-after  { background: #F0FDF4; color: #14532D; border: 1px solid #86EFAC; }
+  .delta-label { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; margin-bottom: 4px; opacity: 0.6; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  footer {
+    background: var(--navy); color: rgba(255,255,255,0.5);
+    padding: 1.5rem 4rem; font-size: 11px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="cover">
+  <div class="cover-grid">
+    <div>
+      <div class="cover-label">Rule Machine · 14 CFR Part 25 · Análise regulatória</div>
+      <h1>Evolução da <span>§ 25.143</span></h1>
+      <p class="cover-sub">Da controllability geral do CAR 4b à 1-g stall speed e harmonização
+      com JAR-25 — sete emendas que definiram como se certifica o controle de uma aeronave
+      de categoria transporte.</p>
+      <div class="cover-meta">
+        Versões analisadas: <span>7 emendas (1962–2015)</span><br>
+        Ancestral: <span>CAM 4b §4b.130 — Controllability; general</span><br>
+        Fonte: <span>DRS/FAA · Final Rule FR 64-13261 · NPRMs arquivados</span>
+      </div>
+    </div>
+    <div class="cover-versions">
+      <div class="cv-item">
+        <span class="cv-amdt">§4b.130</span>
+        <span class="cv-year">1962</span>
+        <span class="cv-tag new">ancestral</span>
+      </div>
+      <div class="cv-item">
+        <span class="cv-amdt">Initial</span>
+        <span class="cv-year">1965</span>
+      </div>
+      <div class="cv-item">
+        <span class="cv-amdt">25-42</span>
+        <span class="cv-year">1978</span>
+        <span class="cv-tag new">engine failure</span>
+      </div>
+      <div class="cv-item">
+        <span class="cv-amdt">25-84</span>
+        <span class="cv-year">1995</span>
+        <span class="cv-tag new">JAR-25</span>
+      </div>
+      <div class="cv-item">
+        <span class="cv-amdt">25-108</span>
+        <span class="cv-year">2002</span>
+        <span class="cv-tag new">1-g stall</span>
+      </div>
+      <div class="cv-item">
+        <span class="cv-amdt">25-121</span>
+        <span class="cv-year">2007</span>
+      </div>
+      <div class="cv-item">
+        <span class="cv-amdt">25-129</span>
+        <span class="cv-year">2009</span>
+      </div>
+      <div class="cv-item highlight">
+        <span class="cv-amdt">25-140</span>
+        <span class="cv-year">2015</span>
+        <span class="cv-tag now">vigente</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ABSTRACT -->
+<div class="abstract">
+  A §25.143 estabelece os requisitos gerais de controlabilidade e manobrabilidade para
+  aeronaves de categoria transporte. Ao contrário de outras seções do Part 25, ela é
+  fundamentalmente descritiva: define <em>o que</em> o piloto deve ser capaz de fazer,
+  não exatamente <em>como</em> demonstrá-lo. Suas sete emendas refletem a evolução dos
+  métodos de certificação, a harmonização com a Europa via JAR-25 e uma mudança profunda
+  na definição da velocidade de referência de estol — a 1-g stall speed — que afetou
+  toda a estrutura de Subpart B.
+</div>
+
+<!-- NÚCLEO PERMANENTE -->
+<div class="core-box">
+  <div class="core-label">Núcleo textual — presente em todas as versões desde 1965</div>
+  <p>"The airplane must be safely controllable and maneuverable during<br>
+  (1) Takeoff; (2) Climb; (3) Level flight; (4) Descent; and (5) Landing.<br><br>
+  It must be possible to make a smooth transition from one flight condition to any other
+  flight condition without exceptional piloting skill, alertness, or strength, and without
+  danger of exceeding the airplane limit-load factor under any probable operating conditions."</p>
+</div>
+<p style="font-size:12px;color:var(--gray);text-align:center;margin-bottom:2rem">
+  Este parágrafo (a) + (b) permaneceu praticamente inalterado por 60 anos. As emendas
+  expandiram os parágrafos (c), (d), (e) e além.
+</p>
+
+<!-- 2 COLUNAS -->
+<div class="two-col">
+
+  <!-- LINHA DO TEMPO -->
+  <div class="timeline">
+    <div class="tl-title">Linha do tempo</div>
+    <div class="tl-axis"></div>
+
+    <div class="tl-item">
+      <div class="tl-year">1962</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">§4b.130 CAM 4b</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1965</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">Initial · 64-28</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1978</div>
+      <div class="tl-dot big blue"></div>
+      <div class="tl-badge blue">25-42 · 75-10</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1995</div>
+      <div class="tl-dot big blue"></div>
+      <div class="tl-badge blue">25-84 · 94-15 ★</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2002</div>
+      <div class="tl-dot big coral"></div>
+      <div class="tl-badge coral">25-108 · 95-17 ★</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2007</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-121</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2009</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-129</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year" style="font-weight:600;color:#0F6E56">2015</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">25-140 · vigente</div>
+    </div>
+
+    <div style="margin-top:1.5rem;font-size:11px;color:var(--gray);line-height:1.9">
+      <div><span style="color:#0F6E56">●</span> Criação / vigente</div>
+      <div><span style="color:#185FA5">●</span> Expansão de escopo</div>
+      <div><span style="color:#993C1D">●</span> Mudança de referência</div>
+      <div style="margin-top:0.5rem;color:#aaa">★ emenda de maior impacto</div>
+    </div>
+  </div>
+
+  <!-- ARTIGO -->
+  <div class="article">
+
+    <!-- 1 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">1</span>
+        <h2>Ancestral: CAM 4b §4b.130 — Controllability; general (1962)</h2>
+      </div>
+      <p>A §4b.130 do <em>Civil Aeronautics Manual 4b</em> estabelecia os fundamentos de
+      controlabilidade que seriam diretamente herdados pelo Part 25. A linguagem era clara
+      e ampla — deliberadamente assim, para cobrir tanto aeronaves a pistão quanto os
+      novos jatos que começavam a dominar a aviação comercial:</p>
+      <div class="quote teal">
+        "(a) The airplane shall be safely controllable and maneuverable during takeoff,
+        climb, level flight, descent, and landing. (b) It shall be possible to make a
+        smooth transition from one flight condition to another [...] without requiring an
+        exceptional degree of skill, alertness, or strength on the part of the pilot and
+        without danger of exceeding the limit load factor under any probable operating
+        conditions."
+        <div class="quote-source">CAM 4b §4b.130, 1962</div>
+      </div>
+      <p>A mapa de recodificação da Final Rule FR Doc. 64-13261 confirmou a correspondência
+      direta: §4b.130 → §25.143. O título, entretanto, mudou de
+      <em>"Controllability; general"</em> para simplesmente <em>"General"</em> — inserido
+      na estrutura do Subpart B (Flight).</p>
+    </div>
+
+    <!-- 2 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">2</span>
+        <h2>Initial (1965): recodificação e primeiros refinamentos</h2>
+      </div>
+      <p>A §25.143@Initial preservou o núcleo da §4b.130, mas imediatamente adicionou
+      especificidade ao parágrafo (b): a condição de "probable operating conditions"
+      passou a incluir explicitamente "(the sudden failure of any engine)" — uma exigência
+      que refletia a preocupação crescente com certificação de aeronaves multimotor
+      após falha de propulsor.</p>
+      <div class="quote navy">
+        "[...] without danger of exceeding the limit-load factor under any probable
+        operating conditions <strong>(including the sudden failure of any engine)</strong>."
+        <div class="quote-source">§25.143(b), Initial (fevereiro 1965) — adição em destaque</div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">3</span>
+        <h2>Amdt 25-42 (1978): Airworthiness Review — falha do motor crítico</h2>
+      </div>
+      <p>A Amdt 25-42 (março de 1978, NPRM 75-10) fez parte do abrangente
+      <em>Airworthiness Review Program</em> da FAA, que revisou sistematicamente os
+      requisitos de múltiplos regulamentos (Parts 21, 23, 25, 27, 29 e outros) para
+      incorporar a experiência operacional acumulada desde a criação do Part 25.</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 75-10 · Airworthiness Review Program Notice No. 2</div>
+        "The Federal Aviation Administration is considering amending Parts 21, 23, 25, 27,
+        29, 31, 33, 35, 91, 121, 127, 133, and 135 [...] to update and improve: (1) the
+        aircraft, engine, and propeller certification regulations; (2) the operating
+        regulations containing airworthiness requirements."
+      </div>
+      <p>Para a §25.143, a mudança central foi a expansão do parágrafo (b): a referência
+      à falha do motor ganhou a qualificação de "critical engine" (não apenas "any engine"),
+      e o escopo das condições de operação provável foi ampliado:</p>
+      <div class="delta">
+        <div class="delta-before">
+          <div class="delta-label">Antes (Initial)</div>
+          ...including the sudden failure of any engine
+        </div>
+        <div class="delta-after">
+          <div class="delta-label">Depois (25-42)</div>
+          ...including (1) The sudden failure of the critical engine; (2) For airplanes with three or more engines...
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">4</span>
+        <h2>Amdt 25-84 (1995): harmonização com JAR-25</h2>
+      </div>
+      <p>A Amdt 25-84 (julho de 1995, NPRM 94-15, docket 27705) marcou o início de um
+      processo de harmonização transatlântica que duraria décadas. O NPRM foi explícito
+      sobre sua motivação: aproximar os requisitos do FAR Part 25 dos
+      <em>Joint Aviation Requirements 25</em> (JAR-25) europeus, respondendo a uma petição
+      formal da indústria.</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 94-15 · Docket 27705 · Harmonization with JAR-25</div>
+        "The FAA proposes to amend part 25 to harmonize certain flight requirements with
+        standards proposed for the European Joint Aviation Requirements 25 (JAR-25). This
+        action responds to a petition [...] The proposed changes would: (1) clarify the
+        flight conditions and airplane configurations permitted for demonstrating compliance
+        with the controllability and maneuverability requirements; (2) provide requirements
+        for stick force and stick force gradient in maneuvering flight; (3) revise and clarify
+        the requirements defining minimum control speed during approach and landing."
+      </div>
+      <p>Para a §25.143, a harmonização significou clareza nas condições de teste aceitas
+      para demonstrar controlabilidade — alinhando a linguagem do FAR com o que os
+      fabricantes europeus já seguiam no JAR-25. Um passo importante para a certificação
+      bilateral de aeronaves como o A320 e o Boeing 777.</p>
+    </div>
+
+    <!-- 5 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">5</span>
+        <h2>Amdt 25-108 (2002): a 1-g stall speed — mudança de referência</h2>
+      </div>
+      <p>A Amdt 25-108 (dezembro de 2002, NPRM 95-17) foi a mudança mais profunda na
+      estrutura do Subpart B desde a criação do Part 25. O NPRM propôs redefinir a
+      velocidade de referência de estol — base de toda a estrutura de velocidades de
+      certificação — como a <strong>velocidade de estol a 1g</strong>, em vez da
+      velocidade mínima obtida em manobra de estol.</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 95-17 · 1-g Stall Speed as Basis for Compliance</div>
+        "The FAA proposes to redefine the reference stall speed for transport category
+        airplanes as the 1-g stall speed instead of the minimum speed obtained in a stalling
+        maneuver. The proposed changes would: provide for a consistent, repeatable reference
+        stall speed; ensure that airplanes incorporating advanced aerodynamic or flight
+        control systems [...] are subject to the same stall speed requirements as conventional
+        airplanes."
+      </div>
+      <p>Para a §25.143, a mudança foi de referência: todas as condições de demonstração
+      de controlabilidade que antes referenciavam a velocidade mínima de estol passaram
+      a ser expressas em função de V<sub>S1g</sub>. A motivação prática era garantir
+      que aeronaves com sistemas de fly-by-wire e proteção de envelope (como o A320)
+      fossem certificadas com o mesmo critério das aeronaves convencionais:</p>
+      <div class="quote coral">
+        "The proposed changes [...] ensure that airplanes incorporating advanced aerodynamic
+        or flight control systems that prevent the achievement of a minimum unstalled speed
+        in a stalling maneuver are subject to the same stall speed requirements as conventional
+        airplanes."
+        <div class="quote-source">NPRM 95-17, preamble (1995)</div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">6</span>
+        <h2>Amdts 25-121 e 25-129 (2007–2009): refinamentos de fly-by-wire</h2>
+      </div>
+      <p>As duas emendas seguintes não têm NPRM identificado no índice DRS para a
+      §25.143 especificamente, mas inserem-se no contexto da certificação de aeronaves
+      com sistemas eletrônicos de controle de voo. A Amdt 25-121 (2007) e a Amdt 25-129
+      (2009) ajustaram requisitos relacionados à demonstração de controlabilidade em
+      aeronaves com proteção automática de envelope — onde o piloto não tem acesso
+      direto a todas as condições de voo previstas na seção.</p>
+    </div>
+
+    <!-- 7 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">7</span>
+        <h2>Amdt 25-140 (2015): versão vigente</h2>
+      </div>
+      <p>A versão atual da §25.143, em vigor desde 5 de janeiro de 2015, consolida
+      décadas de refinamento. O núcleo textual de 1962 permanece intacto — a exigência
+      de que a aeronave seja <em>"safely controllable and maneuverable"</em> nas cinco
+      fases de voo não mudou em 60 anos. O que cresceu foi a especificidade dos
+      parágrafos (c) em diante: condições de teste, qualificações de força no bastão,
+      demonstração com motor crítico inoperante e critérios para sistemas
+      fly-by-wire.</p>
+      <div class="quote teal">
+        "(a) The airplane must be safely controllable and maneuverable during (1) Takeoff;
+        (2) Climb; (3) Level flight; (4) Descent; and (5) Landing. (b) It must be possible
+        to make a smooth transition from one flight condition to any other flight condition
+        without exceptional piloting skill, alertness, or strength, and without danger of
+        exceeding the airplane limit-load factor under any probable operating conditions,
+        including (1) The sudden failure of the critical engine; (2) For airplanes with
+        three or more engines, the sudden failure of the second critical engine..."
+        <div class="quote-source">§25.143(a)–(b), Amdt 25-140 (janeiro 2015) — núcleo preservado</div>
+      </div>
+    </div>
+
+    <hr>
+    <p style="font-size:11px;color:var(--gray);line-height:1.6">
+      <strong>Fontes:</strong> DRS/FAA — far_sections.jsonl (1.247 docs) ·
+      nprm.jsonl (181 NPRMs) · cam4b_sections.jsonl (441 seções) ·
+      relacoes_far_nprm.jsonl (2.249 arestas). Mapa de recodificação:
+      Final Rule FR Doc. 64-13261 (N.E. Halaby, dezembro de 1964).
+      Gerado por <strong>Rule Machine</strong>.
+    </p>
+
+  </div><!-- /article -->
+</div><!-- /two-col -->
+</div><!-- /page -->
+
+<footer>
+  <div><strong>Rule Machine</strong> · Análise regulatória 14 CFR Part 25</div>
+  <div>§25.143 · 7 emendas · 1962–2015 · Fonte primária: DRS/FAA</div>
+</footer>
+
+</body>
+</html>

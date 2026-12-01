@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolução da §25.629 — Rule Machine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1C3A5E;
+    --teal:    #0F6E56;
+    --coral:   #993C1D;
+    --purple:  #3C3489;
+    --amber:   #854F0B;
+    --gray:    #5F5E5A;
+    --lgray:   #F1EFE8;
+    --border:  #D3D1C7;
+    --text:    #2C2C2A;
+    --bg:      #FAFAF8;
+    --white:   #FFFFFF;
+    --teal-l:  #E1F5EE;
+    --coral-l: #FAECE7;
+    --purp-l:  #EEEDFE;
+    --amber-l: #FFF3E0;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── CAPA ── */
+  .cover {
+    background: #0A1628;
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  /* grades de fundo evocando análise de flutter (nós modais) */
+  .cover-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 75% 40%, rgba(63,94,160,0.18) 0%, transparent 55%),
+      radial-gradient(circle at 20% 70%, rgba(15,110,86,0.12) 0%, transparent 40%);
+  }
+  .cover-lines {
+    position: absolute; inset: 0; opacity: 0.06;
+    background-image: repeating-linear-gradient(
+      90deg, white 0px, white 1px, transparent 1px, transparent 60px),
+      repeating-linear-gradient(
+      0deg, white 0px, white 1px, transparent 1px, transparent 60px);
+  }
+  .cover-inner {
+    position: relative;
+    max-width: 960px; margin: 0 auto;
+    padding: 3.5rem 2rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 3rem; align-items: end;
+  }
+  .cover-eyebrow {
+    font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(255,255,255,0.4);
+    margin-bottom: 1.25rem;
+  }
+  .cover h1 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 2.8rem; font-weight: 600;
+    line-height: 1.1; margin-bottom: 1rem;
+  }
+  .cover h1 .sec { color: #5DCAA5; }
+  .cover h1 .sub {
+    display: block; font-size: 1.1rem; font-weight: 400;
+    color: rgba(255,255,255,0.55); margin-top: 0.35rem;
+    font-style: italic; letter-spacing: 0;
+  }
+  .cover-desc {
+    font-size: 14.5px; color: rgba(255,255,255,0.65);
+    max-width: 440px; line-height: 1.7; margin-bottom: 2rem;
+  }
+  .cover-stats {
+    display: flex; gap: 2rem;
+  }
+  .stat {
+    border-left: 2px solid rgba(93,202,165,0.4);
+    padding-left: 0.75rem;
+  }
+  .stat-n { font-size: 1.6rem; font-weight: 600; color: #5DCAA5; line-height: 1; }
+  .stat-l { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 2px; letter-spacing: 0.05em; }
+
+  /* ── PAINEL DE VERSÕES (capa direita) ── */
+  .versions-panel {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 1.25rem;
+    align-self: center;
+  }
+  .vp-label {
+    font-size: 9px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: rgba(255,255,255,0.3);
+    margin-bottom: 0.9rem;
+  }
+  .vp-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .vp-item:last-child { border-bottom: none; }
+  .vp-amdt {
+    font-size: 11.5px; font-weight: 600; color: white;
+    width: 70px; flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .vp-year { font-size: 10px; color: rgba(255,255,255,0.35); width: 36px; flex-shrink: 0; }
+  .vp-pill {
+    font-size: 9px; font-weight: 600;
+    padding: 2px 7px; border-radius: 3px;
+    letter-spacing: 0.06em;
+  }
+  .vp-pill.teal   { background: rgba(15,110,86,0.35);  color: #9FE1CB; }
+  .vp-pill.amber  { background: rgba(133,79,11,0.4);   color: #FAC775; }
+  .vp-pill.purple { background: rgba(60,52,137,0.4);   color: #CECBF6; }
+  .vp-pill.coral  { background: rgba(153,60,29,0.4);   color: #F5C4B3; }
+  .vp-pill.now    { background: rgba(15,110,86,0.6);   color: white; }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── ABSTRACT ── */
+  .abstract {
+    border-left: 3px solid var(--purple);
+    padding: 1.25rem 1.5rem;
+    margin: 2.5rem 0;
+    background: var(--white);
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13.5px; line-height: 1.75;
+    color: var(--gray);
+  }
+
+  /* ── BLOCO "TITULO MUDOU" ── */
+  .title-shift {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 1rem; align-items: center;
+    margin: 1.5rem 0; background: var(--white);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+  }
+  .ts-before, .ts-after {
+    padding: 0.75rem 1rem; border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px; line-height: 1.5;
+  }
+  .ts-before { background: #FEF2F2; color: #7F1D1D; border: 1px solid #FCA5A5; }
+  .ts-after  { background: #F0FDF4; color: #14532D; border: 1px solid #86EFAC; }
+  .ts-label  { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; opacity: 0.6; margin-bottom: 4px; }
+  .ts-arrow  { font-size: 1.5rem; color: var(--border); text-align: center; }
+  .ts-year   { font-size: 10px; color: var(--gray); margin-top: 4px; }
+
+  /* ── 2 COLUNAS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 3rem; align-items: start;
+    margin: 2.5rem 0;
+  }
+
+  /* ── LINHA DO TEMPO ── */
+  .timeline { position: relative; }
+  .tl-title {
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray);
+    margin-bottom: 1.25rem; font-weight: 600;
+  }
+  .tl-axis {
+    position: absolute; left: 52px; top: 38px; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .tl-item { display: flex; align-items: center; gap: 10px; padding: 5px 0; position: relative; }
+  .tl-year {
+    width: 42px; text-align: right;
+    font-size: 11px; color: var(--gray);
+    font-family: 'IBM Plex Mono', monospace; flex-shrink: 0;
+  }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); border: 2px solid var(--bg);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .tl-dot.big { width: 14px; height: 14px; }
+  .tl-dot.teal   { background: #0F6E56; }
+  .tl-dot.coral  { background: #993C1D; }
+  .tl-dot.purple { background: #534AB7; }
+  .tl-dot.amber  { background: #EF9F27; }
+  .tl-badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 4px;
+    background: var(--lgray); color: var(--gray);
+    font-weight: 500; white-space: nowrap; line-height: 1.6;
+  }
+  .tl-badge.teal   { background: #E1F5EE; color: #085041; }
+  .tl-badge.purple { background: #EEEDFE; color: #26215C; }
+  .tl-badge.amber  { background: #FFF3E0; color: #633806; }
+  .tl-badge.coral  { background: #FAECE7; color: #4A1B0C; }
+
+  /* ── SEÇÕES ── */
+  .section { margin-bottom: 2.25rem; }
+  .section-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .section-num {
+    font-size: 11px; font-weight: 600; color: white;
+    background: var(--navy); border-radius: 3px;
+    padding: 1px 7px; letter-spacing: 0.02em; flex-shrink: 0;
+  }
+  h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 1.12rem; font-weight: 600;
+    color: var(--navy); line-height: 1.3;
+  }
+  p { margin-bottom: 0.75rem; text-align: justify; }
+
+  .quote {
+    margin: 1rem 0; border-left: 4px solid;
+    padding: 0.9rem 1.1rem; border-radius: 0 6px 6px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13px; line-height: 1.7; font-style: italic;
+  }
+  .quote.teal   { border-color: #0F6E56; background: #E1F5EE; color: #085041; }
+  .quote.purple { border-color: #534AB7; background: #EEEDFE; color: #26215C; }
+  .quote.amber  { border-color: #EF9F27; background: #FFF3E0; color: #633806; }
+  .quote.coral  { border-color: #993C1D; background: #FAECE7; color: #4A1B0C; }
+  .quote.navy   { border-color: #1C3A5E; background: #EEF3F8; color: #1C3A5E; }
+  .quote-source {
+    font-size: 10.5px; font-style: normal; color: var(--gray);
+    margin-top: 0.4rem; text-align: right; font-weight: 500;
+  }
+
+  .nprm-box {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.9rem 1.1rem;
+    margin: 0.75rem 0; font-size: 12.5px; line-height: 1.65;
+  }
+  .nprm-label {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--gray); margin-bottom: 0.35rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nprm-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--purple);
+  }
+
+  /* ── FENÔMENOS (glossário visual) ── */
+  .phenomena {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem; margin: 1rem 0;
+  }
+  .ph-item {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.75rem;
+  }
+  .ph-name {
+    font-size: 11px; font-weight: 600; color: var(--navy);
+    margin-bottom: 0.3rem;
+  }
+  .ph-def { font-size: 11px; color: var(--gray); line-height: 1.5; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  footer {
+    background: #0A1628; color: rgba(255,255,255,0.4);
+    padding: 1.5rem 4rem; font-size: 11px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="cover">
+  <div class="cover-grid-bg"></div>
+  <div class="cover-lines"></div>
+  <div class="cover-inner">
+    <div>
+      <div class="cover-eyebrow">Rule Machine · 14 CFR Part 25 · Análise regulatória</div>
+      <h1>
+        <span class="sec">§ 25.629</span>
+        <span class="sub">De flutter a estabilidade aeroelástica —<br>uma mudança de paradigma em 1992</span>
+      </h1>
+      <p class="cover-desc">Por quase 30 anos, a seção tratou flutter como um problema de
+      prevenção. Em 1992, o NPRM 89-24 redefiniu o problema como estabilidade de um sistema
+      — e o título da seção mudou para sempre.</p>
+      <div class="cover-stats">
+        <div class="stat">
+          <div class="stat-n">7</div>
+          <div class="stat-l">emendas<br>1965–2024</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">59</div>
+          <div class="stat-l">anos de<br>evolução</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">1</div>
+          <div class="stat-l">mudança<br>de paradigma</div>
+        </div>
+      </div>
+    </div>
+    <div class="versions-panel">
+      <div class="vp-label">Versões analisadas</div>
+      <div class="vp-item">
+        <span class="vp-amdt">§4b.308</span>
+        <span class="vp-year">1962</span>
+        <span class="vp-pill teal">ancestral</span>
+      </div>
+      <div class="vp-item">
+        <span class="vp-amdt">Initial</span>
+        <span class="vp-year">1965</span>
+      </div>
+      <div class="vp-item">
+        <span class="vp-amdt">25-23</span>
+        <span class="vp-year">1970</span>
+        <span class="vp-pill amber">V<sub>D</sub>/M<sub>D</sub></span>
+      </div>
+      <div class="vp-item">
+        <span class="vp-amdt">25-45</span>
+        <span class="vp-year">1978</span>
+        <span class="vp-pill coral">fail-safe</span>
+      </div>
+      <div class="vp-item">
+        <span class="vp-amdt">25-46</span>
+        <span class="vp-year">1978</span>
+      </div>
+      <div class="vp-item">
+        <span class="vp-amdt">25-72</span>
+        <span class="vp-year">1990</span>
+        <span class="vp-pill amber">margem 20%</span>
+      </div>
+      <div class="vp-item">
+        <span class="vp-amdt">25-77</span>
+        <span class="vp-year">1992</span>
+        <span class="vp-pill purple">★ paradigma</span>
+      </div>
+      <div class="vp-item">
+        <span class="vp-amdt">25-152</span>
+        <span class="vp-year">2024</span>
+        <span class="vp-pill now">vigente</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ABSTRACT -->
+<div class="abstract">
+  A §25.629 regula como uma aeronave de categoria transporte deve ser certificada contra
+  instabilidades aeroelásticas — flutter, divergência e reversão de controle. Sua trajetória
+  em sete emendas reflete não apenas o avanço dos métodos de análise estrutural, mas uma
+  mudança profunda de paradigma: de uma perspectiva de <em>prevenção de flutter</em>
+  (tratar o problema como ausência de um fenômeno indesejado) para uma de
+  <em>estabilidade aeroelástica</em> (caracterizar o comportamento do sistema como um todo).
+  A Amdt 25-77 de 1992, motivada pelo NPRM 89-24, materializou essa transição até no título
+  da seção — e a versão vigente de 2024 consolida o arcabouço resultante.
+</div>
+
+<!-- MUDANÇA DO TÍTULO -->
+<div class="title-shift">
+  <div class="ts-before">
+    <div class="ts-label">1965 — 1991</div>
+    Flutter, deformation, and<br>fail-safe criteria
+    <div class="ts-year">Amdt Initial → 25-72</div>
+  </div>
+  <div class="ts-arrow">→</div>
+  <div class="ts-after">
+    <div class="ts-label">1992 — hoje</div>
+    Aeroelastic stability<br>requirements
+    <div class="ts-year">Amdt 25-77 → 25-152 (vigente)</div>
+  </div>
+</div>
+<p style="font-size:12px;color:var(--gray);text-align:center;margin-bottom:2rem">
+  A mudança de título não foi cosmética — reflete uma reorientação conceitual de como a FAA
+  entende e certifica o problema.
+</p>
+
+<!-- 2 COLUNAS -->
+<div class="two-col">
+
+  <!-- LINHA DO TEMPO -->
+  <div class="timeline">
+    <div class="tl-title">Linha do tempo</div>
+    <div class="tl-axis"></div>
+    <div class="tl-item">
+      <div class="tl-year">1962</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">§4b.308 CAM 4b</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1965</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">Initial · 64-28</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1970</div>
+      <div class="tl-dot big amber"></div>
+      <div class="tl-badge amber">25-23 · 68-18</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1978</div>
+      <div class="tl-dot big coral"></div>
+      <div class="tl-badge coral">25-45 · 77-15</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1978</div>
+      <div class="tl-dot"></div>
+      <div class="tl-badge">25-46 · 75-10</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1990</div>
+      <div class="tl-dot big amber"></div>
+      <div class="tl-badge amber">25-72 · 84-21</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year" style="font-weight:600;color:#26215C">1992</div>
+      <div class="tl-dot big purple"></div>
+      <div class="tl-badge purple">25-77 · 89-24 ★</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year" style="font-weight:600;color:#0F6E56">2024</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">25-152 · vigente</div>
+    </div>
+
+    <div style="margin-top:1.5rem;font-size:11px;color:var(--gray);line-height:1.9">
+      <div><span style="color:#0F6E56">●</span> Criação / vigente</div>
+      <div><span style="color:#EF9F27">●</span> Expansão de método</div>
+      <div><span style="color:#993C1D">●</span> Integração com fadiga</div>
+      <div><span style="color:#534AB7">●</span> Virada de paradigma</div>
+      <div style="margin-top:0.5rem;color:#aaa">★ emenda de maior impacto</div>
+    </div>
+  </div>
+
+  <!-- ARTIGO -->
+  <div class="article">
+
+    <!-- 1 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">1</span>
+        <h2>Os fenômenos: o que a §25.629 regula</h2>
+      </div>
+      <p>Antes de traçar a evolução da seção, é útil entender os fenômenos que ela cobre.
+      A partir da Amdt 25-77, o parágrafo (a) passou a listá-los explicitamente:</p>
+      <div class="phenomena">
+        <div class="ph-item">
+          <div class="ph-name">Flutter</div>
+          <div class="ph-def">Oscilação autossustentada que cresce até a destruição. Instabilidade aeroelástica clássica — a mais crítica.</div>
+        </div>
+        <div class="ph-item">
+          <div class="ph-name">Divergência</div>
+          <div class="ph-def">Deformação estática instável por carregamento aerodinâmico. A estrutura cede progressivamente sem oscilar.</div>
+        </div>
+        <div class="ph-item">
+          <div class="ph-name">Reversão de controle</div>
+          <div class="ph-def">Deflexão de superfície de controle produz efeito oposto ao pretendido — a deformação asa reverte a resposta.</div>
+        </div>
+      </div>
+      <div class="quote navy">
+        "The aeroelastic stability evaluations required under this section include flutter,
+        divergence, control reversal and any undue loss of stability and control as a result
+        of structural deformation."
+        <div class="quote-source">§25.629(a), Amdt 25-77 (1992) — definição que permanece até hoje</div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">2</span>
+        <h2>Ancestral: CAM 4b §4b.308 — Flutter, deformation, and vibration (1962)</h2>
+      </div>
+      <p>A §4b.308 do <em>Civil Aeronautics Manual 4b</em> abordava o problema como uma
+      questão de prevenção: a aeronave deveria ser projetada para ser "livre de flutter"
+      até 1,2 V<sub>D</sub>. A linguagem era direta e a margem, fixa:</p>
+      <div class="quote teal">
+        "(a) Flutter prevention. The airplane shall be designed to be free from flutter of
+        wing and tail units, including all control and trim surfaces, and from divergence
+        (i.e., unstable structural distortion due to aerodynamic loading), at all speeds
+        up to 1.2 V<sub>D</sub>."
+        <div class="quote-source">CAM 4b §4b.308(a), 1962</div>
+      </div>
+      <p>A recodificação pela Final Rule FR Doc. 64-13261 mapeou §4b.308 → §25.629,
+      preservando o título <em>"Flutter, deformation, and fail-safe criteria"</em>. A margem
+      de 1,2 V<sub>D</sub> foi substituída pelo envelope V<sub>D</sub>/M<sub>D</sub>, mais
+      adequado a aeronaves com regimes transônicos.</p>
+    </div>
+
+    <!-- 3 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">3</span>
+        <h2>Amdt 25-23 (1970): testes de flutter em voo e V<sub>D</sub>/M<sub>D</sub></h2>
+      </div>
+      <p>A Amdt 25-23 (maio de 1970, NPRM 68-18, docket 9079) representou a primeira
+      expansão metodológica significativa. O NPRM propôs explicitamente a adição de
+      requisitos de testes de flutter em voo em escala real — uma exigência que a
+      experiência com jatos de segunda geração havia demonstrado ser indispensável:</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 68-18 · Docket 9079 · Proposal 29</div>
+        "Section 25.629(a) and (b)(1) would be amended [...] Full scale flight flutter tests
+        at speeds up to V<sub>D</sub>/M<sub>D</sub> for the critical airplane flutter modes
+        must be conducted when: (1) M<sub>D</sub> is equal to or greater than 0.8M; (2) the
+        adequacy of flutter analysis and wind tunnel tests have not been established by
+        previous flight flutter testing of a comparable airplane."
+      </div>
+      <p>A introdução da exigência de testes de flutter em voo a M<sub>D</sub> ≥ 0,8 foi um
+      marco: reconhecia que análises e túnel de vento, sozinhos, não eram suficientes para
+      certificar aeronaves de alta performance. A demonstração física em voo tornou-se
+      obrigatória para os casos mais críticos.</p>
+    </div>
+
+    <!-- 4 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">4</span>
+        <h2>Amdt 25-45 (1978): integração com damage-tolerance</h2>
+      </div>
+      <p>A mesma emenda que revolucionou a §25.571 (fadiga) trouxe mudanças à §25.629
+      ao vincular as duas seções. O NPRM 77-15 propôs que a avaliação de flutter
+      devesse considerar o estado de dano estrutural identificado pela análise de
+      damage-tolerance:</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 77-15 · Docket 16280 · Integração 25.571 × 25.629</div>
+        "Proposed Sections 25.571(d) and 25.629(d)(4)(v) would be revised to refer to the
+        loading conditions in proposed Section 25.571(b) but would otherwise remain
+        substantively unchanged. [...] Service experience has shown that multiple site damage
+        [must] be considered during damage-tolerance (fail-safe) evaluation of critical
+        structure."
+      </div>
+      <p>Em outras palavras: para demonstrar que uma estrutura parcialmente danificada
+      ainda é segura contra flutter, é necessário usar as condições de carregamento
+      definidas na avaliação de fadiga. As duas seções passaram a conversar diretamente —
+      uma mudança sutil, mas que aumentou significativamente a complexidade dos
+      programas de certificação estrutural.</p>
+    </div>
+
+    <!-- 5 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">5</span>
+        <h2>Amdt 25-72 (1990): margem de 20% — consolidação</h2>
+      </div>
+      <p>A Amdt 25-72 (agosto de 1990, NPRM 84-21, docket 24344) resultou do
+      <em>Special Review</em> de aeronavegabilidade da FAA. Para a §25.629, consolidou
+      e clarificou o envelope de velocidade/altitude, incluindo uma margem de 20% em
+      velocidade equivalente tanto a Mach constante quanto a altitude constante:</p>
+      <div class="quote amber">
+        "The airplane must be designed to be free from flutter and divergence [...] for all
+        combinations of altitude and speed encompassed by the V<sub>D</sub>/M<sub>D</sub>
+        versus altitude envelope enlarged at all points by an increase of 20 percent in
+        equivalent airspeed at both constant Mach number and constant altitude."
+        <div class="quote-source">§25.629(b)(1), Amdt 25-72 (1990)</div>
+      </div>
+      <p>A margem de 20% em velocidade equivalente traduz-se em uma margem significativamente
+      maior em energia cinética (~44% em pressão dinâmica), garantindo que perturbações
+      operacionais, imprecisões de análise e variabilidade de produção fiquem dentro
+      do envelope certificado.</p>
+    </div>
+
+    <!-- 6 — VIRADA -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">6</span>
+        <h2>Amdt 25-77 (1992): a virada — estabilidade aeroelástica</h2>
+      </div>
+      <p>A Amdt 25-77 (julho de 1992) é a emenda mais significativa da história da §25.629.
+      Motivada pelo NPRM 89-24 (<em>Vibration, Buffet and Aeroelastic Stability Requirements
+      for Transport Category Airplanes</em>, docket 26007), ela redefiniu conceitualmente
+      o problema.</p>
+      <div class="nprm-box">
+        <div class="nprm-label">NPRM 89-24 · Docket 26007 — distinção fundamental</div>
+        "The important distinction between response and instability phenomena is that
+        instabilities are self-excited, that is, they can exist even in smooth air in the
+        absence of any external forces. A slight perturbation of the structure at or above
+        the critical airspeed is all that is needed to initiate the unstable condition which
+        then may be maintained or grow to destructive proportions in the absence of any
+        external forces. Few aeroelastic phenomena fit neatly into classifications..."
+      </div>
+      <p>Esse parágrafo é central: o NPRM reconhecia que flutter e divergência não são
+      respostas a excitações externas (como turbulência ou rajadas), mas instabilidades
+      intrínsecas do sistema estrutura-aerodinâmica. A distinção entre
+      <em>resposta</em> e <em>instabilidade</em> levou à reorganização completa da seção:</p>
+      <div class="quote purple">
+        "The aeroelastic stability evaluations required under this section include flutter,
+        divergence, control reversal and any undue loss of stability and control as a result
+        of structural deformation. The aeroelastic evaluation must include whirl modes
+        associated with any propeller or rotating device that contributes significant dynamic
+        forces. Compliance with this section must be shown by analyses, wind tunnel tests,
+        ground vibration tests, flight tests, or other means found necessary by the
+        Administrator."
+        <div class="quote-source">§25.629(a), Amdt 25-77 (julho 1992) — novo parágrafo (a)</div>
+      </div>
+      <p>Três mudanças estruturais em uma única emenda: <strong>(1)</strong> o título passou
+      de "Flutter, deformation, and fail-safe criteria" para "Aeroelastic stability
+      requirements"; <strong>(2)</strong> a seção passou a cobrir explicitamente
+      <em>whirl modes</em> de hélices e dispositivos rotativos; <strong>(3)</strong> a lista
+      de métodos de demonstração foi formalizada — análises, túnel de vento, testes de
+      vibração em solo e testes em voo passaram a ter status equivalente.</p>
+    </div>
+
+    <!-- 7 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">7</span>
+        <h2>Amdt 25-152 (2024): versão vigente</h2>
+      </div>
+      <p>A versão atual, em vigor desde 26 de setembro de 2024, é a mais recente —
+      e a que consolidou um detalhe importante que estava implícito desde 1992: a
+      avaliação aeroelástica deve cobrir <strong>qualquer condição de operação dentro
+      do envelope de manobrabilidade</strong>, não apenas voo em regime estacionário.
+      O parágrafo (a) da versão vigente adicionou essa cláusula explicitamente:</p>
+      <div class="quote teal">
+        "(a) General. The aeroelastic stability evaluation required under this section
+        includes flutter, divergence, control reversal and any undue loss of stability
+        and control as a result of structural deformation. The aeroelastic evaluation must
+        include whirl modes associated with any propeller or rotating device that
+        contributes significant dynamic forces. <strong>Additionally, the evaluation must
+        include any condition of operation within the maneuvering envelope.</strong>
+        Compliance with this section must be shown by analyses, wind tunnel tests, ground
+        vibration tests, flight tests, or other means found necessary by the Administrator."
+        <div class="quote-source">§25.629(a), Amdt 25-152 (setembro 2024) — adição em destaque</div>
+      </div>
+      <p>A adição da cláusula de "maneuvering envelope" fecha uma lacuna que havia crescido
+      com a proliferação de aeronaves fly-by-wire de alta manobrabilidade: manobras
+      agressivas alteram as cargas aerodinâmicas de forma não-linear, e a avaliação
+      aeroelástica precisava cobrir explicitamente essas condições.</p>
+    </div>
+
+    <hr>
+    <p style="font-size:11px;color:var(--gray);line-height:1.6">
+      <strong>Fontes:</strong> DRS/FAA — far_sections.jsonl (1.247 docs) ·
+      nprm.jsonl (181 NPRMs) · cam4b_sections.jsonl (441 seções) ·
+      relacoes_far_nprm.jsonl (2.249 arestas). Mapa de recodificação:
+      Final Rule FR Doc. 64-13261 (N.E. Halaby, dezembro de 1964).
+      Gerado por <strong>Rule Machine</strong>.
+    </p>
+
+  </div><!-- /article -->
+</div><!-- /two-col -->
+</div><!-- /page -->
+
+<footer>
+  <div><strong>Rule Machine</strong> · Análise regulatória 14 CFR Part 25</div>
+  <div>§25.629 · 7 emendas · 1962–2024 · Fonte primária: DRS/FAA</div>
+</footer>
+
+</body>
+</html>

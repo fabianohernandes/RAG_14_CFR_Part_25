@@ -1,0 +1,668 @@
+{
+  "gerado_em": "2026-06-25T14:16:00",
+  "totais": {
+    "far_docs": 1247,
+    "nprm_docs": 181,
+    "cam4b_secoes": 441,
+    "arestas_total": 2249
+  },
+  "aresta_motivada_por": {
+    "far_com_notice_casado": 1031,
+    "far_com_notice_ausente": 3
+  },
+  "aresta_no_processo": {
+    "far_com_docket_casado": 897,
+    "far_com_docket_ausente": 31
+  },
+  "aresta_herda_de": {
+    "overrides_manuais": 1,
+    "automaticos_confiantes": 262,
+    "candidatos": 0
+  },
+  "nprm_nao_viraram_regra": {
+    "qtd_dockets": 70,
+    "com_withdrawal": 4,
+    "lista": [
+      {
+        "docket": "13542",
+        "subject": "Airworthiness Review Program, Notice of Invitation to Submit Proposals for \nConsideration During the 1974-75 Airworthiness Regulations Review",
+        "notice_numbers": [
+          "74-5",
+          "74-5A",
+          "74-5B",
+          "74-5C",
+          "74-5D"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 5
+      },
+      {
+        "docket": "14606",
+        "subject": "Airworthiness Review Program, Notice No. 3: Powerplant Proposals",
+        "notice_numbers": [
+          "75-19"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "14607",
+        "subject": "Airworthiness Review Program, Proposed Type Certification Standards; Notice \nNumber 4; Equipment Deviation List",
+        "notice_numbers": [
+          "75-20"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "14684",
+        "subject": "Airworthiness Review Program, Notice No. 6: Flight Proposals",
+        "notice_numbers": [
+          "75-25"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "14685",
+        "subject": "Airworthiness Review Program, Notice No. 7; Airframe Proposals",
+        "notice_numbers": [
+          "75-26"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "14779",
+        "subject": "Airworthiness Review Program, Notice No. 8: Aircraft, Engine, and Propeller \nAirworthiness, and Procedural Proposals",
+        "notice_numbers": [
+          "75-31"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "18334",
+        "subject": "General Operating and Flight Rules",
+        "notice_numbers": [
+          "79-2",
+          "79-2A",
+          "79-2B",
+          "79-2C"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 4
+      },
+      {
+        "docket": "1858",
+        "subject": "Airspeed Operating Limitation for Transport Category Airplanes",
+        "notice_numbers": [
+          "63-27"
+        ],
+        "has_withdrawal": true,
+        "n_documents": 2
+      },
+      {
+        "docket": "2005-22840",
+        "subject": "Airplane Performance and Handling Qualities in Icing Conditions",
+        "notice_numbers": [
+          "05-10"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "2008-1292",
+        "subject": "Flightcrew Alerting",
+        "notice_numbers": [
+          "09-05"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "24251",
+        "subject": "Fuel System Vent Fire Protection",
+        "notice_numbers": [
+          "95-847-17A"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "24251, 25890",
+        "subject": "Withdrawal of Rulemaking Actions",
+        "notice_numbers": [
+          "95-847-17W"
+        ],
+        "has_withdrawal": true,
+        "n_documents": 1
+      },
+      {
+        "docket": "25890",
+        "subject": "Installation of Crashworthy fuselage Fuel Tanks and Fuel Lines",
+        "notice_numbers": [
+          "89-11"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "26015",
+        "subject": "Airplane Engine Cowling Retention",
+        "notice_numbers": [
+          "89-25"
+        ],
+        "has_withdrawal": true,
+        "n_documents": 2
+      },
+      {
+        "docket": "28061",
+        "subject": "Revised Access to Type III Exits",
+        "notice_numbers": [
+          "95-1"
+        ],
+        "has_withdrawal": true,
+        "n_documents": 2
+      },
+      {
+        "docket": "28272",
+        "subject": "Revision of Emergency Evacuation Demonstration Procedures To Improve \nParticipant Safety",
+        "notice_numbers": [
+          "95-9"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "28404",
+        "subject": "1-g Stall Speed as the Basis for Compliance With Part 25 of the Federal \\nAviation Regulations",
+        "notice_numbers": [
+          "95-17"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "28617",
+        "subject": "Revision of Hydraulic Systems Airworthiness Standards To Harmonize With \nEuropean Airworthiness Standards for Transport Category Airplanes",
+        "notice_numbers": [
+          "96-6"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "28637",
+        "subject": "Miscellaneous Cabin Safety Changes",
+        "notice_numbers": [
+          "96-9"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "3096, 5085",
+        "subject": "Agency Regulations, Proposed Recodification",
+        "notice_numbers": [
+          "61-25"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "5085",
+        "subject": "Certification Procedures for Products and Parts",
+        "notice_numbers": [
+          "64-31"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "7030",
+        "subject": "Compartment Interior Materials in Transport Category Airplanes",
+        "notice_numbers": [
+          "77-11"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "7172",
+        "subject": "Requirements for Emergency Evacuation Ropes at Certain Exits and for Megaphones \nAboard Aircraft",
+        "notice_numbers": [
+          "66-13"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-1998-4815",
+        "subject": "Airworthiness Standards; Bird Ingestion",
+        "notice_numbers": [
+          "98-19"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-1999-6063",
+        "subject": "Revision of Braking Systems Airworthiness Standards To Harmonize With European \nAirworthiness Standards for Transport Category Airplanes",
+        "notice_numbers": [
+          "99-16",
+          "99-16A"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-1999-6411",
+        "subject": "Transport Airplane Fuel Tank System Design Review, Flammability Reduction, and \nMaintenance and Inspection Requirements",
+        "notice_numbers": [
+          "99-18",
+          "99-18EXT"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-2000-7909",
+        "subject": "Improved Flammability Standards for Thermal/Acoustic Insulation Materials Used \\nin Transport Category Airplanes",
+        "notice_numbers": [
+          "00-09"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2001-9633",
+        "subject": "Electrical Cables",
+        "notice_numbers": [
+          "01-03"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2001-9634",
+        "subject": "Electrical Installation, Nickel Cadmium Battery Installation, and Nickel \nCadmium Battery Storage",
+        "notice_numbers": [
+          "01-04"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2001-9636",
+        "subject": "Airspeed Indicating System Requirements for Transport Category Airplanes",
+        "notice_numbers": [
+          "01-05"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2001-9637",
+        "subject": "Fire Protection of Electrical System Components on Transport Category Airplanes",
+        "notice_numbers": [
+          "01-06"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2001-9638",
+        "subject": "Design and Installation of Electronic Equipment on Transport Category Airplanes",
+        "notice_numbers": [
+          "01-07"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-11271",
+        "subject": "Miscellaneous Flight Requirements",
+        "notice_numbers": [
+          "02-01"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-11272",
+        "subject": "Revisions to Various Powerplant Installation Requirements for Transport \nCategory Airplanes",
+        "notice_numbers": [
+          "02-02"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-11345",
+        "subject": "Revised Requirement for Material Strength Properties and Design Values for \nTransport Airplanes",
+        "notice_numbers": [
+          "02-05"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-11346",
+        "subject": "Lower Deck Service Compartments on Transport Category Airplanes",
+        "notice_numbers": [
+          "02-06"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-12244",
+        "subject": "Powerplant Controls on Transport Category Airplanes, General",
+        "notice_numbers": [
+          "02-08"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-13438",
+        "subject": "Trim Systems and Protective Breathing Equipment",
+        "notice_numbers": [
+          "02-15"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-13859",
+        "subject": "Public Address System",
+        "notice_numbers": [
+          "02-18"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2002-6717",
+        "subject": "Extended Operations (ETOPS) of Multi-engine Airplanes",
+        "notice_numbers": [
+          "03-11"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-2003-14193",
+        "subject": "Design Standards for Fuselage Doors on Transport Category Airplanes",
+        "notice_numbers": [
+          "03-01"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2004-18379",
+        "subject": "Enhanced Airworthiness Program for Airplane Systems/Fuel Tank Safety \\n(EAPAS/FTS)",
+        "notice_numbers": [
+          "05-08"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-2004-18775",
+        "subject": "Safety Standards for Flight Guidance Systems",
+        "notice_numbers": [
+          "04-11"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2005-20245",
+        "subject": "Revisions to Cockpit Voice Recorder and Digital Flight Data Recorder \\nRegulations",
+        "notice_numbers": [
+          "23-56, 25-118, 27-41, 29-48, 91-286, 121-308, 125-47, 129-40, 135-95"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-2005-21693",
+        "subject": "Damage Tolerance Data for Repairs and Alterations",
+        "notice_numbers": [
+          "05-11"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-2005-22997",
+        "subject": "Reduction of Fuel Tank Flammability in Transport Category Airplanes",
+        "notice_numbers": [
+          "05-14"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-2006-23657",
+        "subject": "High-Intensity Radiated Fields (HIRF) Protection for Aircraft Electrical and \nElectronic Systems",
+        "notice_numbers": [
+          "06-02"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2006-26722",
+        "subject": "Security Related Considerations in the Design and Operation of Transport \\nCategory Airplanes",
+        "notice_numbers": [
+          "06-19"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2007-27310",
+        "subject": "Airworthiness Standards; Propellers; Reopening of Comment Period",
+        "notice_numbers": [
+          "07-04"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2007-27654",
+        "subject": "Activation of Ice Protection",
+        "notice_numbers": [
+          "07-07"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2007-28250",
+        "subject": "Special Requirements for Private Use Transport Category Airplanes",
+        "notice_numbers": [
+          "07-13"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2008-1292",
+        "subject": "Flightcrew Alerting; Reopening of Comment Period",
+        "notice_numbers": [
+          "09-05A"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2009-0810",
+        "subject": "Design Maneuvering Speed Limitation Statement",
+        "notice_numbers": [
+          "09-10"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2010-0224",
+        "subject": "Airworthiness Standards; Electrical and Electronic System Lightning Protection",
+        "notice_numbers": [
+          "10-05"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2010-0310",
+        "subject": "Harmonization of Various Airworthiness Standards for Transport Category \nAirplanes--Flight Rules",
+        "notice_numbers": [
+          "10-17"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2010-0636",
+        "subject": "Airplane and Engine Certification Requirements in Supercooled Large Drop, Mixed \\nPhase, and Ice Crystal Icing Conditions",
+        "notice_numbers": [
+          "10-10"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2010-1175",
+        "subject": "Installed Systems and Equipment for Use by the Flightcrew",
+        "notice_numbers": [
+          "11-02"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2012-0812",
+        "subject": "Requirements for Chemical Oxygen Generators Installed on Transport Category \nAirplanes",
+        "notice_numbers": [
+          "13-01"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2013-0109",
+        "subject": "Harmonization of Airworthiness Standards--Miscellaneous Structures Requirements",
+        "notice_numbers": [
+          "13-03"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2013-0142",
+        "subject": "Harmonization of Airworthiness Standards--Gust and Maneuver Load Requirements",
+        "notice_numbers": [
+          "13-04"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2013-0485",
+        "subject": "Revisions to Operational Requirements for the Use of Enhanced Flight Vision \nSystems (EFVS) and to Pilot Compartment View Requirements for Vision Systems",
+        "notice_numbers": [
+          "1209"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2014-0001",
+        "subject": "Harmonization of Airworthiness Standards--Fire Extinguishers and Class B and F \nCargo Compartments",
+        "notice_numbers": [
+          "14-06"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2014-0500",
+        "subject": "Fuel Tank Vent Fire Protection",
+        "notice_numbers": [
+          "14-07"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2014-1027",
+        "subject": "Transport Airplane Fuel Tank and System Lightning Protection",
+        "notice_numbers": [
+          "14-09"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2018-0653-",
+        "subject": "Yaw Maneuver Conditions--Rudder Reversals",
+        "notice_numbers": [
+          "18-04"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2019-0218",
+        "subject": "High Elevation Airport Operations",
+        "notice_numbers": [
+          "19-3"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2019-0491",
+        "subject": "Interior Parts and Components Fire Protection for Transport Category Airplanes",
+        "notice_numbers": [
+          "19-09",
+          "23-12"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 3
+      },
+      {
+        "docket": "FAA-2022-0772",
+        "subject": "Installation and Operation of Flightdeck Installed Physical Secondary Barriers on Transport Category Airplanes in Part 121 Service",
+        "notice_numbers": [
+          "22-05"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      },
+      {
+        "docket": "FAA-2022-1544",
+        "subject": "System Safety Assessments",
+        "notice_numbers": [
+          "23-04"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 2
+      },
+      {
+        "docket": "FAA-2024-1398",
+        "subject": "Equipment, Systems, and Network Information Security Protection",
+        "notice_numbers": [
+          "24-23"
+        ],
+        "has_withdrawal": false,
+        "n_documents": 1
+      }
+    ]
+  }
+}

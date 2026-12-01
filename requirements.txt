@@ -1,0 +1,14 @@
+# base do projeto (versoes exatas do ambiente antigo ficam em requirements-freeze.txt)
+pyyaml>=6.0
+python-dotenv>=1.0
+requests>=2.31
+httpx>=0.27
+anthropic>=0.40
+elasticsearch>=8.15,<9
+fastapi>=0.115
+uvicorn[standard]>=0.30
+jinja2>=3.1
+pdf2image>=1.17
+pytesseract>=0.3.10
+pypdf>=4.0
+pytest>=8.0

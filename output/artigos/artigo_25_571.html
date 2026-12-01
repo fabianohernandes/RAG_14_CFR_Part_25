@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolução do §25.571 — Rule Machine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #1C3A5E;
+    --teal:   #0F6E56;
+    --amber:  #854F0B;
+    --purple: #3C3489;
+    --gray:   #5F5E5A;
+    --lgray:  #F1EFE8;
+    --border: #D3D1C7;
+    --text:   #2C2C2A;
+    --bg:     #FAFAF8;
+    --white:  #FFFFFF;
+    --teal-l: #E1F5EE;
+    --amber-l:#FFF3E0;
+    --purp-l: #EEEDFE;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── CAPA ── */
+  .cover {
+    background: var(--navy);
+    color: white;
+    padding: 3.5rem 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    top: 40px; right: 60px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .cover-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 1rem;
+  }
+  .cover h1 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  .cover h1 span { color: #5DCAA5; }
+  .cover-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    max-width: 520px;
+    margin-bottom: 2rem;
+  }
+  .cover-meta {
+    display: flex; gap: 2rem;
+    font-size: 12px; color: rgba(255,255,255,0.4);
+  }
+  .cover-meta span { color: rgba(255,255,255,0.7); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── ABSTRACT ── */
+  .abstract {
+    border-left: 3px solid var(--navy);
+    padding: 1.25rem 1.5rem;
+    margin: 2.5rem 0;
+    background: var(--white);
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+
+  /* ── 2 COLUNAS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin: 2.5rem 0;
+  }
+
+  /* ── LINHA DO TEMPO ── */
+  .timeline { position: relative; padding-left: 0; }
+  .tl-title {
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray);
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+  .tl-axis {
+    position: absolute; left: 72px; top: 38px; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .tl-item {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 0;
+    position: relative; padding: 4px 0;
+  }
+  .tl-year {
+    width: 62px; text-align: right;
+    font-size: 11px; color: var(--gray);
+    font-family: 'IBM Plex Mono', monospace;
+    flex-shrink: 0;
+  }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); border: 2px solid var(--white);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .tl-dot.big { width: 14px; height: 14px; }
+  .tl-dot.teal   { background: #0F6E56; }
+  .tl-dot.amber  { background: #EF9F27; }
+  .tl-dot.purple { background: #534AB7; }
+  .tl-badge {
+    font-size: 10.5px; padding: 2px 8px;
+    border-radius: 4px; background: var(--lgray);
+    color: var(--gray); font-weight: 500;
+    white-space: nowrap;
+  }
+  .tl-badge.teal   { background: #E1F5EE; color: #085041; }
+  .tl-badge.amber  { background: #FFF3E0; color: #633806; }
+  .tl-badge.purple { background: #EEEDFE; color: #26215C; }
+  .tl-connector {
+    position: absolute; left: 72px;
+    width: 1px; background: var(--border);
+  }
+
+  /* ── SEÇÕES DO ARTIGO ── */
+  .section { margin-bottom: 2.5rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .section-num {
+    font-size: 11px; font-weight: 600;
+    color: var(--white); background: var(--navy);
+    border-radius: 3px; padding: 1px 7px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 1.15rem; font-weight: 600;
+    color: var(--navy); line-height: 1.3;
+  }
+  p { margin-bottom: 0.75rem; text-align: justify; }
+
+  /* ── CAIXA DE CITAÇÃO ── */
+  .quote {
+    margin: 1rem 0;
+    border-left: 4px solid;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 6px 6px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13px; line-height: 1.7;
+    font-style: italic;
+  }
+  .quote.teal   { border-color: #0F6E56; background: #E1F5EE; color: #085041; }
+  .quote.amber  { border-color: #EF9F27; background: #FFF3E0; color: #633806; }
+  .quote.purple { border-color: #534AB7; background: #EEEDFE; color: #26215C; }
+  .quote.navy   { border-color: #1C3A5E; background: #EEF3F8; color: #1C3A5E; }
+  .quote-source {
+    font-size: 10.5px; font-style: normal;
+    color: var(--gray); margin-top: 0.4rem;
+    text-align: right; font-weight: 500;
+  }
+
+  /* ── CAIXA DE CONTEXTO (NPRM) ── */
+  .nprm-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.75rem 0;
+    font-size: 12.5px;
+  }
+  .nprm-label {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--gray); margin-bottom: 0.35rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nprm-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--amber);
+  }
+
+  /* ── DIVISOR ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* ── RODAPÉ ── */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,0.5);
+    padding: 1.5rem 4rem; font-size: 11px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+
+  /* ── TABS ── */
+  .tab-bar { display:flex; gap:0; border-bottom:1px solid var(--border); margin:1.5rem 0 0; }
+  .tab-btn { padding:8px 18px; font-size:12px; font-weight:500; color:var(--gray); background:none; border:none; border-bottom:2px solid transparent; cursor:pointer; transition:color .15s,border-color .15s; white-space:nowrap; }
+  .tab-btn:hover { color:var(--navy); }
+  .tab-btn.active { color:var(--navy); border-bottom-color:var(--navy); }
+  .tab-pane { display:none; padding:1.25rem 0 0; }
+  .tab-pane.active { display:block; }
+
+  /* ── PANORAMA ── */
+  .panorama { margin:2.5rem 0 0; border-top:2px solid var(--navy); padding-top:2rem; }
+  .panorama-title { font-family:'IBM Plex Serif',serif; font-size:1.2rem; font-weight:600; color:var(--navy); margin-bottom:.25rem; }
+  .panorama-sub { font-size:12px; color:var(--gray); margin-bottom:1.25rem; }
+  .metrics-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:1.25rem; }
+  .metric-card { background:var(--white); border:1px solid var(--border); border-radius:6px; padding:.75rem 1rem; }
+  .metric-val { font-size:28px; font-weight:600; line-height:1; }
+  .metric-val.navy{color:var(--navy)} .metric-val.teal{color:var(--teal)} .metric-val.amber{color:var(--amber)} .metric-val.purple{color:var(--purple)}
+  .metric-lbl { font-size:11.5px; color:var(--gray); margin-top:3px; }
+  .metric-detail { font-size:10px; color:#bbb; margin-top:2px; }
+
+  /* ── CARDS EXPANDÍVEIS ── */
+  .sc-card { border:1px solid var(--border); border-radius:6px; margin-bottom:8px; overflow:hidden; }
+  .sc-card-head { padding:.7rem 1rem; cursor:pointer; display:flex; align-items:flex-start; gap:10px; background:var(--white); transition:background .12s; }
+  .sc-card-head:hover { background:var(--lgray); }
+  .sc-card-meta { display:flex; align-items:center; gap:8px; margin-bottom:3px; flex-wrap:wrap; }
+  .sc-num { font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:var(--navy); background:#EEF3F8; padding:1px 6px; border-radius:3px; }
+  .sc-year { font-size:11px; color:var(--gray); }
+  .sc-make { font-size:11px; color:var(--gray); font-style:italic; }
+  .sc-title { font-size:12.5px; font-weight:500; color:var(--text); line-height:1.4; flex:1; }
+  .sc-toggle { font-size:12px; color:var(--gray); margin-left:auto; flex-shrink:0; transition:transform .2s; padding-top:2px; }
+  .sc-card.open .sc-toggle { transform:rotate(90deg); }
+  .sc-card-head > div { flex:1; }
+  .sc-card-body { display:none; padding:.75rem 1rem 1rem; border-top:1px solid var(--lgray); background:var(--bg); }
+  .sc-card.open .sc-card-body { display:block; }
+  .doc-label { display:inline-block; font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--gray); margin-bottom:.3rem; margin-right:6px; }
+  .doc-summary { margin-bottom:.6rem; font-size:12.5px; line-height:1.65; color:var(--text); }
+  .doc-rule { margin-bottom:.6rem; font-size:12px; line-height:1.65; color:#444; background:var(--white); border-left:3px solid var(--teal); padding:.6rem .8rem; border-radius:0 4px 4px 0; font-family:'IBM Plex Serif',serif; }
+  .doc-supp { margin-bottom:.6rem; font-size:12px; line-height:1.65; color:var(--gray); background:var(--white); border-left:3px solid var(--border); padding:.6rem .8rem; border-radius:0 4px 4px 0; }
+  .doc-footer { margin-top:.6rem; }
+  .doc-link { font-size:11px; color:var(--navy); text-decoration:none; border:1px solid var(--border); border-radius:3px; padding:3px 8px; }
+  .doc-link:hover { background:var(--lgray); }
+
+  /* ── BLOCOS DE PANORAMA ── */
+  .pan-block { background:var(--white); border:1px solid var(--border); border-left:3px solid; border-radius:0 6px 6px 0; padding:.7rem 1rem; margin-bottom:.5rem; font-size:12.5px; }
+  .pan-block.teal{border-left-color:var(--teal)} .pan-block.amber{border-left-color:var(--amber)} .pan-block.purple{border-left-color:var(--purple)} .pan-block.navy{border-left-color:var(--navy)}
+  .pan-block-head { font-weight:600; color:var(--text); margin-bottom:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pan-block-body { color:var(--gray); line-height:1.65; margin-bottom:6px; }
+  .pan-chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chip { font-size:10px; font-weight:500; padding:2px 7px; border-radius:3px; }
+  .chip.teal{background:var(--teal-l);color:#085041} .chip.amber{background:var(--amber-l);color:#633806}
+  .chip.purple{background:var(--purp-l);color:#26215C} .chip.navy{background:#EEF3F8;color:var(--navy)} .chip.gray{background:var(--lgray);color:var(--gray)}
+
+  /* ── SECTION HEADER ── */
+  .pan-section-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--gray); margin:1rem 0 .6rem; display:flex; align-items:center; gap:8px; }
+  .pan-section-title::after { content:''; flex:1; border-top:1px solid var(--border); }
+
+  /* ── EX TABLE ── */
+  .ex-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:.5rem; }
+  .ex-table th { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--gray); border-bottom:1px solid var(--border); padding:4px 8px; text-align:left; }
+  .ex-table td { padding:5px 8px; border-bottom:1px solid var(--lgray); }
+  .ex-table tr:last-child td { border-bottom:none; }
+  .badge-grant{background:var(--teal-l);color:#085041;font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+  .badge-partial{background:var(--amber-l);color:#633806;font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+  .badge-denied{background:#FCEBEB;color:#791F1F;font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+  .badge-gray{background:var(--lgray);color:var(--gray);font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+
+  /* ── CITAÇÕES EXPANDIDAS ── */
+  .full-text-area { font-family:'IBM Plex Serif',serif; font-size:12.5px; line-height:1.8; color:var(--text); background:var(--white); border:1px solid var(--border); border-radius:6px; padding:1.25rem 1.5rem; margin:.75rem 0; white-space:pre-wrap; max-height:400px; overflow-y:auto; }
+  /* ── AMDT TAG inline ── */
+  .tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 6px; border-radius: 3px;
+    margin-right: 2px; vertical-align: middle;
+  }
+  .tag.teal   { background: #E1F5EE; color: #085041; }
+  .tag.amber  { background: #FFF3E0; color: #633806; }
+  .tag.purple { background: #EEEDFE; color: #26215C; }
+  .tag.gray   { background: var(--lgray); color: var(--gray); }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="cover">
+  <div class="page">
+    <div class="cover-label">Rule Machine · 14 CFR Part 25 · Análise regulatória</div>
+    <h1>Evolução do <span>§ 25.571</span></h1>
+    <p class="cover-sub"></p>
+    <div class="cover-meta">
+      Versões analisadas: <span>10 emendas (1962–2023)</span>
+      &nbsp;·&nbsp; Ancestral: <span>CAM 4b §4b.571 (1962)</span>
+      &nbsp;·&nbsp; Fonte: <span>DRS/FAA · far_sections.jsonl</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ABSTRACT -->
+<div class="abstract">O §25.571 constitui o requisito central de integridade estrutural do 14 CFR Part 25, estabelecendo os critérios de avaliação de tolerância ao dano e fadiga para estruturas de aeronaves de transporte categoria. Sua posição no Subpart D — Structural Design — reflete a hierarquia regulatória que subordina todo o programa de manutenção estrutural continuada à demonstração analítica e experimental de que falha catastrófica será evitada ao longo da vida operacional da aeronave. Nenhum outro parágrafo do Part 25 gerou volume comparável de Special Conditions, ELOS findings e atividade normativa complementar — 38 SCs, 12 ELOS e 37 isenções documentadas —, evidenciando a tensão permanente entre o estado da arte tecnológico e o texto regulatório. A trajetória evolutiva do §25.571, de um requisito de fadiga estrutural relativamente simples herdado do CAR 4b até o regime integrado de damage tolerance, WFD e LOV vigente, constitui um registro fiel da maturação da engenharia de estruturas aeronáuticas ao longo de seis décadas.</div>
+
+<!-- DUAS COLUNAS: TIMELINE + INTRO -->
+<div class="two-col">
+  <div>
+    <div class="timeline">
+      <div class="tl-title">Linha do tempo</div>
+      <div class="tl-axis"></div>
+      <div class="tl-item">
+      <div class="tl-year">1962</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">CAM 4b §4b.571 · antecessor</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1965</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge gray">Initial</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1966</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-10</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1970</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-23</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1978</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-45</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1980</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-54</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1990</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-72</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1996</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-86</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">1998</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-96</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">2011</div>
+      <div class="tl-dot "></div>
+      <div class="tl-badge ">25-132</div>
+    </div>
+<div class="tl-item">
+      <div class="tl-year">2023</div>
+      <div class="tl-dot big teal"></div>
+      <div class="tl-badge teal">25-148 · VIGENTE</div>
+    </div>
+
+    </div>
+  </div>
+  <div>
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num" style="background:var(--teal)">✦</span>
+        <h2>Panorama</h2>
+      </div>
+      <p>A evolução do §25.571 foi moldada por três forças convergentes: acidentes com consequências catastróficas que expuseram as limitações do paradigma de fadiga segura, o desenvolvimento científico da mecânica da fratura aplicada a estruturas aeronáuticas, e a pressão operacional decorrente do envelhecimento das frotas comerciais. O colapso da abordagem de safe-life como critério único foi acelerado pelos acidentes da década de 1970 e culminou na reformulação radical promovida pela Amdt 25-45 (1978), que introduziu formalmente o conceito de damage tolerance como requisito primário. A descoberta de widespread fatigue damage (WFD) em aeronaves de alta ciclagem — dramaticamente evidenciada pelo acidente do Aloha Airlines Flight 243 em 1988 — forçou nova revisão estrutural que resultou nas Amdts 25-96 e 25-132, esta última introduzindo o conceito de Limit of Validity (LOV) como mecanismo regulatório para delimitar a vida estrutural certificada. A Amdt 25-148 (2023), a mais recente, consolidou e clarificou obrigações relativas ao LOV sem alterar a arquitetura conceitual estabelecida em 2011, sinalizando maturidade regulatória no tratamento do tema.</p>
+    </div>
+
+    <!-- NÚCLEO TEXTUAL -->
+    <div class="nprm-box" style="border-left:3px solid var(--teal);background:#F0FAF6">
+      <div class="nprm-label">Núcleo textual — presente em todas as versões desde 1965</div>
+      O núcleo textual que atravessou todas as versões do §25.571 desde 1965 — com variações apenas na terminologia e escopo, mas preservando a obrigação fundamental — é a exigência de que a estrutura seja avaliada por análise, ensaios, ou ambos, para demonstrar que falha catastrófica será evitada. Na formulação original de 1965, esse núcleo aparece como: <em>"The structure must be shown by analysis, tests, or both, to be able to withstand the repeated loads of variable magnitude expected in service."</em> A partir da Amdt 25-45, o núcleo migrou para a formulação de damage tolerance que persiste até hoje: <em>"An evaluation of the strength, detail design, and fabrication must show that catastrophic failure due to fatigue, corrosion, manufacturing defects, or accidental damage, will be avoided throughout the operational life of the airplane."</em>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- SEÇÕES DE EMENDAS (geradas pelo Claude) -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">0</span>
+    <h2>Ancestral: CAM 4b §4b.571 (1962)</h2>
+  </div>
+  <p>O Civil Aeronautics Manual 4b (CAM 4b) era o instrumento regulatório que governava a certificação de aeronaves de transporte categoria nos Estados Unidos antes da criação do 14 CFR Part 25. O §4b.571 do CAM 4b estabelecia os requisitos de avaliação de fadiga estrutural para as partes da estrutura cuja falha pudesse resultar em falha catastrófica da aeronave, contemplando tanto a abordagem de resistência à fadiga (safe-life) quanto a abordagem fail-safe. O texto era administrado pelo Civil Aeronautics Board (CAB) e refletia o estado da arte da engenharia estrutural aeronáutica do início dos anos 1960, período em que a mecânica da fratura ainda não havia sido incorporada como ferramenta de projeto regulatório.</p>
+  <p>A recodificação para 14 CFR Part 25 foi realizada pela Final Rule FR Doc. 64-13261, publicada em dezembro de 1964 e efetiva em fevereiro de 1965, que transferiu a competência regulatória do CAB para a recém-criada Federal Aviation Administration (FAA). O texto do §4b.571 foi herdado com alterações mínimas de redação, preservando a estrutura dual de avaliação — fadiga e fail-safe — e os requisitos de ensaio de pressurização cíclica para cabines pressurizadas. A recodificação não representou revisão técnica substantiva do requisito, mas sim reorganização administrativa no contexto da criação do sistema regulatório federal unificado sob o Department of Transportation.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">Final Rule FR Doc. 64-13261 · Docket 5066 · dezembro 1964</div>
+    A recodificação do CAR 4b para 14 CFR Part 25 através do NPRM 64-28 criou §25.571 a partir de §4b.571. O texto foi herdado com mínimas alterações de redação, mantendo a estrutura de parágrafos (a), (b) e (c) correspondentes a escopo geral, resistência à fadiga e resistência fail-safe, respectivamente. Nenhuma revisão técnica substantiva foi introduzida neste momento.
+  </div>
+  <div class="quote navy">
+    <em>"Those parts of the structure (including wings, fixed and movable control surfaces, the fuselage, and their related primary attachments), whose failure could result in catastrophic failure of the airplane, must be evaluated under the provisions of either paragraph (b) or (c) of this section."</em>
+    <div class="quote-source">CAM 4b §4b.571 · texto original CAA/CAB · herdado na recodificação de 1964</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">1</span>
+    <h2>Amdt Initial — Codificação original do §25.571 (1965)</h2>
+  </div>
+  <p>A versão inicial do §25.571, vigente a partir de fevereiro de 1965, estabeleceu a arquitetura regulatória dual que governaria a certificação estrutural de aeronaves de transporte por mais de uma década. O parágrafo (a) delimitava o escopo estrutural — asas, superfícies de controle fixas e móveis, fuselagem e suas conexões primárias —, enquanto os parágrafos (b) e (c) ofereciam ao requerente duas vias alternativas de demonstração de conformidade: resistência à fadiga (safe-life) ou resistência fail-safe. Essa dualidade refletia o debate técnico da época entre proponentes de cada abordagem, sem que a regulamentação impusesse hierarquia entre elas.</p>
+  <p>O parágrafo (b) exigia demonstração por análise, ensaios ou combinação de ambos, de que a estrutura suportaria as cargas repetidas de magnitude variável esperadas em serviço, incluindo o espectro de carregamento típico, identificação de elementos estruturais principais e pontos de detalhe de projeto, e análise ou ensaios de cargas repetidas. O parágrafo (c) estabelecia a abordagem fail-safe, exigindo demonstração de que falha catastrófica ou deformação estrutural excessiva não seria provável após falha por fadiga ou falha parcial óbvia de um único elemento estrutural principal. O requisito de ensaio de pressurização cíclica para cabines pressurizadas, herdado do CAM 4b, foi mantido no parágrafo (b)(3).</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 64-28 · Docket 5066 · 1964</div>
+    O NPRM 64-28 propôs a recodificação do CAR 4b para 14 CFR Part 25, criando o §25.571 com texto substancialmente idêntico ao §4b.571 do CAM 4b. A regra final foi publicada como FR Doc. 64-13261 em dezembro de 1964, com vigência a partir de 1º de fevereiro de 1965. Não houve revisão técnica substantiva do conteúdo do requisito neste momento.
+  </div>
+  <div class="quote teal">
+    <em>"The structure must be shown by analysis, tests, or both, to be able to withstand the repeated loads of variable magnitude expected in service."</em>
+    <div class="quote-source">§25.571(b), Amdt Initial · texto original FAA · 1965</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>CAM 4b §4b.571 administrado pelo Civil Aeronautics Board, com texto equivalente mas sob regime regulatório distinto.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Recodificação para 14 CFR Part 25 sob jurisdição da FAA; preservação integral da estrutura dual safe-life/fail-safe; introdução formal no novo sistema regulatório federal unificado.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">2</span>
+    <h2>Amdt 25-10 — Extensão a aeronaves turbojato (1966)</h2>
+  </div>
+  <p>A Emenda 25-10, publicada em 1966 com base no NPRM 65-40, introduziu a primeira modificação técnica substantiva ao §25.571 desde sua codificação. A alteração consistiu na adição de um requisito específico para aeronaves propulsadas por turbojato: além da avaliação sob os parágrafos (b) ou (c), as partes estruturais críticas dessas aeronaves deveriam também ser avaliadas sob o novo parágrafo (d). Essa extensão reconhecia as características operacionais distintas das aeronaves a jato — em particular os perfis de missão de alta altitude, as pressurização diferencial elevada e os ciclos de carregamento mais severos — que não eram adequadamente capturadas pelos requisitos originais concebidos primariamente para aeronaves a pistão e turboélice.</p>
+  <p>O contexto histórico é relevante: a aviação comercial a jato havia se estabelecido comercialmente com o Boeing 707 e o Douglas DC-8 no final da década de 1950, e a experiência operacional acumulada até meados dos anos 1960 começava a revelar padrões de fadiga específicos dessas plataformas. A adição do parágrafo (d) para turbojatos sinalizou o reconhecimento regulatório de que a tecnologia de propulsão impunha requisitos estruturais diferenciados, antecipando a tendência de especialização que caracterizaria as emendas subsequentes. O texto do parágrafo (a) foi modificado para incluir a cláusula: <em>"For turbojet powered airplanes, those parts must also be evaluated under paragraph (d) of this section."</em></p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 65-40 · 1965–1966</div>
+    O NPRM 65-40 propôs a extensão dos requisitos de avaliação estrutural para incluir um parágrafo específico (d) aplicável a aeronaves turbojato, reconhecendo as características de carregamento distintas dessas plataformas. A regra final foi publicada como Amdt 25-10 em 1966, com adição da cláusula de turbojato no parágrafo (a) e introdução do parágrafo (d).
+  </div>
+  <div class="quote teal">
+    <em>"For turbojet powered airplanes, those parts must also be evaluated under paragraph (d) of this section."</em>
+    <div class="quote-source">§25.571(a), Amdt 25-10 · texto original FAA · 1966</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Avaliação estrutural aplicável uniformemente a todas as aeronaves de transporte, sem distinção por tipo de propulsão; apenas parágrafos (a), (b) e (c).</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Introdução de requisito adicional específico para aeronaves turbojato via novo parágrafo (d); reconhecimento regulatório de que o tipo de propulsão impõe requisitos estruturais diferenciados.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">3</span>
+    <h2>Amdt 25-23 — Consolidação e refinamento editorial (1970)</h2>
+  </div>
+  <p>A Emenda 25-23, publicada em 1970 com base no NPRM 68-18, representou primariamente uma consolidação e refinamento do texto regulatório sem alteração técnica de substância comparável à Amdt 25-10. A análise comparativa dos textos revela que as modificações introduzidas foram predominantemente de natureza editorial e de clareza redacional, preservando a arquitetura dual safe-life/fail-safe e o requisito adicional para turbojatos estabelecidos nas versões anteriores. O contexto regulatório da época era de consolidação do novo sistema do 14 CFR Part 25, com a FAA buscando harmonizar e clarificar os requisitos à medida que a experiência de certificação se acumulava.</p>
+  <p>Do ponto de vista histórico, a Amdt 25-23 ocorre em um período de crescente preocupação com a integridade estrutural de aeronaves de transporte, imediatamente anterior à grande reformulação conceitual que viria com a Amdt 25-45. Os acidentes estruturais da década de 1960 e o início dos estudos sobre mecânica da fratura aplicada a estruturas aeronáuticas estavam criando pressão para uma revisão mais profunda do paradigma regulatório, que se materializaria apenas em 1978. A Amdt 25-23 pode ser lida, nesse contexto, como a última consolidação do regime original antes da ruptura conceitual representada pela introdução formal do damage tolerance.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 68-18 · 1968–1970</div>
+    O NPRM 68-18 propôs refinamentos editoriais e de clareza ao texto do §25.571, sem alterações técnicas substantivas à estrutura de requisitos estabelecida pelas versões anteriores. A regra final foi publicada como Amdt 25-23 em 1970, mantendo a arquitetura dual safe-life/fail-safe e o requisito adicional para turbojatos.
+  </div>
+  <div class="quote teal">
+    <em>"It must be shown by analysis, tests, or both, that catastrophic failure or excessive structural deformation, that could adversely affect the flight characteristics of the airplane, are not probable after fatigue failure or obvious partial failure of a single principal structural element."</em>
+    <div class="quote-source">§25.571(c), Amdt 25-23 · texto original FAA · 1970</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Texto da Amdt 25-10 com requisito adicional para turbojatos e estrutura dual safe-life/fail-safe; redação com algumas ambiguidades identificadas na prática de certificação.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Refinamentos editoriais de clareza sem alteração técnica substantiva; consolidação do texto regulatório vigente imediatamente antes da grande reformulação conceitual de 1978.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">4</span>
+    <h2>Amdt 25-45 — Introdução do Damage Tolerance como requisito primário (1978)</h2>
+  </div>
+  <p>A Emenda 25-45, publicada em 1978 com base no NPRM 77-15, constitui a revisão mais profunda e consequente da história do §25.571. A emenda substituiu o paradigma dual safe-life/fail-safe por um novo regime centrado no conceito de damage tolerance, estabelecendo que a avaliação estrutural deve demonstrar que falha catastrófica devida a fadiga, corrosão ou dano acidental será evitada ao longo de toda a vida operacional da aeronave. Essa reformulação não foi apenas terminológica: ela implicou uma mudança fundamental na filosofia de projeto e certificação estrutural, deslocando o foco da resistência à fadiga como propriedade intrínseca do material para a capacidade da estrutura de tolerar danos detectáveis sem falha catastrófica.</p>
+  <p>O contexto histórico é determinante para compreender a magnitude dessa mudança. O programa de revisão regulatória de fadiga para aeronaves de transporte havia sido anunciado pela FAA em novembro de 1976 (41 FR 50956), reconhecendo explicitamente que desenvolvimentos significativos no estado da arte justificavam revisão dos §§25.571 e 25.573. A incorporação de temperatura e umidade como variáveis do espectro de carregamento, a extensão do escopo para incluir trem de pouso e montagem de motor, e a exigência de que inspeções ou outros procedimentos necessários para prevenir falha catastrófica fossem incluídos no manual de manutenção (§25.1529) representaram avanços regulatórios de primeira ordem. A referência à AC 25.571-1 no texto regulatório — incomum para um parágrafo do CFR — sinalizou o reconhecimento da complexidade técnica do requisito e a necessidade de orientação complementar detalhada.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 77-15 · 1977–1978</div>
+    O NPRM 77-15 propôs a reformulação completa do §25.571 para incorporar o conceito de damage tolerance como requisito primário, substituindo a abordagem dual safe-life/fail-safe. A regra final foi publicada como Amdt 25-45 em 1978, introduzindo novo parágrafo (a) com escopo ampliado, novo parágrafo (b) de damage tolerance, e exigência de inclusão de inspeções no manual de manutenção.
+  </div>
+  <div class="quote teal">
+    <em>"An evaluation of the strength, detail design and fabrication must show that catastrophic failure due to fatigue, corrosion, or accidental damage, will be avoided throughout the operational life of the airplane."</em>
+    <div class="quote-source">§25.571(a), Amdt 25-45 · texto original FAA · 1978</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Paradigma dual safe-life/fail-safe; escopo limitado a asas, superfícies de controle e fuselagem; sem exigência explícita de programa de inspeção vinculado ao manual de manutenção; sem referência a corrosão ou dano acidental como fontes de falha.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Introdução do damage tolerance como requisito primário; ampliação do escopo para incluir trem de pouso e montagem de motor; incorporação de temperatura e umidade no espectro de avaliação; exigência de inspeções no manual de manutenção (§25.1529); referência explícita à AC 25.571-1 no texto regulatório.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">5</span>
+    <h2>Amdt 25-54 — Airworthiness Limitations e ICA (1980)</h2>
+  </div>
+  <p>A Emenda 25-54, publicada em 1980 com base no NPRM 74-5C, introduziu uma modificação de impacto operacional significativo ao §25.571: a transferência da exigência de inclusão de inspeções e procedimentos preventivos do "maintenance manual required by §25.1529" para a "Airworthiness Limitations section of the Instructions for Continued Airworthiness required by §25.1529". Essa distinção, aparentemente sutil, tem consequências regulatórias profundas: a seção de Airworthiness Limitations das ICA possui status mandatório diferenciado, sendo aprovada pela FAA como parte do certificado de tipo e não podendo ser alterada sem aprovação regulatória específica.</p>
+  <p>A mudança refletiu o amadurecimento do entendimento regulatório sobre a natureza das limitações estruturais derivadas da avaliação de damage tolerance: tais limitações não são meras recomendações de manutenção, mas restrições de aeronavegabilidade com força de lei. A Amdt 25-54 também corrigiu algumas imprecisões editoriais introduzidas na Amdt 25-45, consolidando o texto do novo regime de damage tolerance. O NPRM 74-5C havia sido publicado antes mesmo da Amdt 25-45, evidenciando que o processo regulatório de refinamento do novo paradigma estava em curso em paralelo com sua introdução formal.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 74-5C · 1974–1980</div>
+    O NPRM 74-5C, publicado originalmente em 1974 e finalizado após a Amdt 25-45, propôs a especificação de que as inspeções e procedimentos preventivos derivados da avaliação de damage tolerance deveriam ser incluídos na seção de Airworthiness Limitations das ICA, e não apenas no manual de manutenção genérico. A regra final foi publicada como Amdt 25-54 em 1980.
+  </div>
+  <div class="quote teal">
+    <em>"Based on the evaluations required by this section, inspections or other procedures must be established as necessary to prevent catastrophic failure, and must be included in the Airworthiness Limitations section of the Instructions for Continued Airworthiness required by §25.1529."</em>
+    <div class="quote-source">§25.571(a)(3), Amdt 25-54 · texto original FAA · 1980</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Inspeções e procedimentos preventivos exigidos no "maintenance manual required by §25.1529", sem distinção quanto ao status mandatório da seção específica das ICA.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Especificação explícita de que as limitações estruturais devem constar na "Airworthiness Limitations section" das ICA, conferindo-lhes status mandatório de aeronavegabilidade e vinculação ao certificado de tipo.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">6</span>
+    <h2>Amdt 25-72 — Resposta ao WFD e envelhecimento de frotas (1990)</h2>
+  </div>
+  <p>A Emenda 25-72, publicada em 1990 com base no NPRM 84-21, foi diretamente influenciada pelo acidente do Aloha Airlines Flight 243 em abril de 1988, no qual uma aeronave Boeing 737-200 com alta ciclagem sofreu falha estrutural catastrófica da fuselagem superior por widespread fatigue damage (WFD) — um modo de falha em que múltiplas trincas de fadiga coalescem de forma que a estrutura perde sua capacidade de redistribuição de carga, invalidando as premissas da análise fail-safe convencional. O acidente expôs de forma dramática as limitações do paradigma de damage tolerance aplicado individualmente a elementos estruturais, sem considerar a interação entre múltiplos sítios de dano.</p>
+  <p>A Amdt 25-72 introduziu refinamentos ao §25.571 voltados ao tratamento mais rigoroso de aeronaves envelhecidas e à consideração explícita de WFD no processo de avaliação estrutural. O NPRM 84-21 havia sido publicado antes do acidente do Aloha, mas o processo de finalização da regra foi influenciado pelas conclusões da investigação. A emenda também atualizou a referência à AC 25.571-1, refletindo a publicação de versão revisada do documento de orientação. Do ponto de vista técnico, a Amdt 25-72 representou um passo intermediário em direção ao tratamento regulatório completo do WFD, que só seria plenamente endereçado nas Amdts 25-96 e 25-132.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 84-21 · 1984–1990</div>
+    O NPRM 84-21 propôs refinamentos ao §25.571 para melhor endereçar o envelhecimento estrutural de aeronaves de transporte e os modos de falha associados a múltiplos sítios de dano. Publicado antes do acidente do Aloha Airlines (1988), o processo de finalização foi influenciado pelas conclusões da investigação daquele acidente. A regra final foi publicada como Amdt 25-72 em 1990.
+  </div>
+  <div class="quote teal">
+    <em>"An evaluation of the strength, detail design, and fabrication must show that catastrophic failure due to fatigue, corrosion, or accidental damage, will be avoided throughout the operational life of the airplane."</em>
+    <div class="quote-source">§25.571(a), Amdt 25-72 · texto original FAA · 1990</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Texto da Amdt 25-54 com foco em damage tolerance de elementos individuais; sem tratamento explícito de widespread fatigue damage ou interação entre múltiplos sítios de dano.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Refinamentos orientados ao envelhecimento estrutural e consideração de WFD; atualização da referência à AC 25.571-1; passo intermediário em direção ao tratamento regulatório completo de WFD que viria nas emendas subsequentes.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">7</span>
+    <h2>Amdt 25-86 — Ajustes editoriais e harmonização (1996)</h2>
+  </div>
+  <p>A Emenda 25-86, publicada em 1996 com base no NPRM 94-29, introduziu ajustes predominantemente editoriais ao §25.571, sem alteração técnica substantiva à estrutura de requisitos estabelecida pelas emendas anteriores. As modificações incluíram correções de referências cruzadas internas, atualização do endereço postal para obtenção da AC 25.571-1 (reflexo menor mas indicativo do processo de revisão periódica do texto regulatório), e refinamentos de redação visando maior clareza e consistência com outros parágrafos do Part 25. O contexto regulatório da época era de crescente atividade de harmonização entre a FAA e as autoridades aeronáuticas europeias, em particular a JAA (Joint Aviation Authorities), precursora da EASA.</p>
+  <p>A Amdt 25-86 ocorre em um período de intensa atividade normativa relacionada ao envelhecimento de frotas, com o Aging Aircraft Safety Act de 1991 tendo mandatado programas específicos de inspeção e a FAA conduzindo o Airworthiness Assurance Working Group (AAWG) para desenvolver orientações técnicas sobre WFD. O fato de a emenda não ter introduzido alterações técnicas substantivas ao §25.571 nesse contexto sugere que a estratégia regulatória da FAA era de endereçar o WFD por meio de revisão mais abrangente — que viria com a Amdt 25-96 — em vez de modificações incrementais.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 94-29 · 1994–1996</div>
+    O NPRM 94-29 propôs ajustes editoriais e de harmonização ao §25.571, sem alterações técnicas substantivas. A regra final foi publicada como Amdt 25-86 em 1996, com correções de referências cruzadas e refinamentos de redação para maior consistência com o restante do Part 25.
+  </div>
+  <div class="quote teal">
+    <em>"Advisory Circular AC No. 25.571-1 contains guidance information relating to the requirements of this section (copies of the Advisory Circular may be obtained from the U.S. Department of Transportation, Publications Section M443.1, Washington, DC 20590)."</em>
+    <div class="quote-source">§25.571(a), Amdt 25-86 · texto original FAA · 1996</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Texto da Amdt 25-72 com referências cruzadas e endereços postais da versão anterior; algumas inconsistências editoriais com outros parágrafos do Part 25.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Ajustes editoriais e de harmonização; atualização de referências; sem alteração técnica substantiva; preparação do texto para a revisão abrangente de WFD que viria com a Amdt 25-96.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">8</span>
+    <h2>Amdt 25-96 — Widespread Fatigue Damage e limiares de inspeção (1998)</h2>
+  </div>
+  <p>A Emenda 25-96, publicada em 1998 com base no NPRM 93-9, representou a segunda grande reformulação do §25.571, comparável em impacto à Amdt 25-45 de 1978. A emenda introduziu três inovações técnicas de primeira ordem: a adição de "manufacturing defects" como fonte de falha catastrófica a ser evitada (ao lado de fadiga, corrosão e dano acidental); a remoção da referência à AC 25.571-1 do texto regulatório (transferindo a orientação técnica para documento separado sem força de lei); e, mais significativamente, a introdução de requisitos explícitos para estabelecimento de limiares de inspeção baseados em análises de crescimento de trinca e/ou ensaios, assumindo a presença de defeito inicial de tamanho máximo não detectável.</p>
+  <p>A inclusão de "manufacturing defects" como fonte de falha reconheceu que defeitos introduzidos durante a fabricação — e não apenas danos em serviço — podem ser pontos de iniciação de trincas de fadiga com consequências catastróficas. Os limiares de inspeção baseados em crescimento de trinca representaram a incorporação formal da mecânica da fratura linear elástica no processo regulatório de certificação estrutural, exigindo que o requerente demonstre que uma trinca de tamanho inicial definido (correspondente ao limite de detectabilidade do método de inspeção) não atingirá tamanho crítico antes da próxima inspeção programada. Essa abordagem, conhecida como "damage tolerance with initial flaw assumption", tornou-se o paradigma dominante para estruturas de tolerância ao dano.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 93-9 · 1993–1998</div>
+    O NPRM 93-9 propôs revisão abrangente do §25.571 para endereçar widespread fatigue damage, introduzir requisitos de limiares de inspeção baseados em crescimento de trinca, e adicionar defeitos de fabricação como fonte de falha a ser considerada. A regra final foi publicada como Amdt 25-96 em 1998, com modificações significativas ao parágrafo (a) e introdução de requisitos detalhados de limiar de inspeção no parágrafo (a)(3).
+  </div>
+  <div class="quote teal">
+    <em>"An evaluation of the strength, detail design, and fabrication must show that catastrophic failure due to fatigue, corrosion, manufacturing defects, or accidental damage, will be avoided throughout the operational life of the airplane."</em>
+    <div class="quote-source">§25.571(a), Amdt 25-96 · texto original FAA · 1998</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Fontes de falha limitadas a fadiga, corrosão e dano acidental; limiares de inspeção sem metodologia explícita de crescimento de trinca; referência à AC 25.571-1 no texto regulatório; sem tratamento formal de WFD no texto do parágrafo.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Adição de "manufacturing defects" como fonte de falha; introdução de limiares de inspeção baseados em análise de crescimento de trinca com premissa de defeito inicial máximo não detectável; remoção da referência à AC do texto regulatório; base regulatória explícita para tratamento de WFD.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">9</span>
+    <h2>Amdt 25-132 — Limit of Validity (LOV) e WFD como requisito explícito (2011)</h2>
+  </div>
+  <p>A Emenda 25-132, publicada em 2011 também com base no NPRM 93-9 (o mesmo NPRM que fundamentou a Amdt 25-96, evidenciando um processo regulatório de longa maturação), introduziu o conceito de Limit of Validity (LOV) como requisito regulatório formal. O LOV, definido como o limite de validade dos dados de engenharia que suportam o programa de manutenção estrutural, expresso em número total acumulado de ciclos de voo ou horas de voo ou ambos, estabelece o ponto além do qual a aeronave não pode operar sem aprovação regulatória específica. Essa inovação representou a resposta regulatória definitiva ao problema do WFD: em vez de tentar certificar a estrutura para vida ilimitada, o LOV define explicitamente o horizonte de validade da análise de damage tolerance.</p>
+  <p>A Amdt 25-132 também introduziu requisitos explícitos para que o LOV seja estabelecido com base em análise de WFD e/ou ensaios de fadiga em escala real, e que seja incluído na seção de Airworthiness Limitations das ICA. A exigência de que operadores não excedam o LOV sem aprovação da FAA criou um mecanismo regulatório de controle da vida estrutural da frota que não existia anteriormente. Do ponto de vista técnico, a emenda consolidou décadas de desenvolvimento do AAWG e do programa de pesquisa de WFD da FAA, traduzindo em linguagem regulatória vinculante os princípios técnicos que haviam sido desenvolvidos como orientação não mandatória na AC 25.571-1C e em documentos técnicos do setor.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">NPRM 93-9 · 1993–2011</div>
+    O NPRM 93-9, cujo processo regulatório se estendeu por quase duas décadas, fundamentou tanto a Amdt 25-96 (1998) quanto a Amdt 25-132 (2011). A segunda fase do processo propôs a introdução formal do LOV e dos requisitos explícitos de WFD. A regra final foi publicada como Amdt 25-132 em 2011, com modificações substanciais ao parágrafo (a)(3) e introdução do conceito de LOV no texto regulatório.
+  </div>
+  <div class="quote teal">
+    <em>"The limit of validity of the engineering data that supports the structural maintenance program (hereafter referred to as LOV), stated as a number of total accumulated flight cycles or flight hours or both, established by the applicant and approved by the FAA, must be included in the Airworthiness Limitations section of the Instructions for Continued Airworthiness."</em>
+    <div class="quote-source">§25.571(a)(3), Amdt 25-132 · texto original FAA · 2011</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Limiares de inspeção baseados em crescimento de trinca sem definição formal de limite de validade da análise; WFD endereçado implicitamente mas sem requisito regulatório explícito de LOV; operação além da vida analisada sem mecanismo regulatório específico de controle.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Introdução formal do LOV como requisito regulatório vinculante; exigência de inclusão do LOV nas Airworthiness Limitations das ICA; proibição de operação além do LOV sem aprovação FAA; tratamento explícito de WFD como requisito de certificação; consolidação de décadas de desenvolvimento técnico em linguagem regulatória mandatória.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">10</span>
+    <h2>Amdt 25-148 — Consolidação e clarificação do LOV (2023)</h2>
+  </div>
+  <p>A Emenda 25-148, publicada em 2023, representa a versão vigente do §25.571 e foi promulgada sem NPRM prévio identificado nos registros disponíveis, o que sugere tratar-se de uma ação regulatória de clarificação ou correção técnica em vez de revisão de política substantiva. A emenda consolidou e clarificou as disposições relativas ao LOV introduzidas pela Amdt 25-132, sem alterar a arquitetura conceitual do requisito estabelecida em 2011. As modificações visaram eliminar ambiguidades interpretativas identificadas na aplicação prática da Amdt 25-132, particularmente no que se refere à relação entre o LOV e os programas de manutenção estrutural de aeronaves em serviço.</p>
+  <p>Do ponto de vista da prática de certificação, a Amdt 25-148 sinaliza maturidade regulatória no tratamento do §25.571: o regime de damage tolerance com LOV e tratamento explícito de WFD está consolidado, e as atividades normativas recentes concentram-se em refinamento e clarificação em vez de reformulação conceitual. O volume expressivo de Special Conditions associadas ao §25.571 — 38 no total — evidencia que a tensão entre o texto regulatório e as características de projeto de aeronaves modernas continua gerando necessidade de instrumentos complementares, particularmente no que se refere à interação de sistemas e estruturas em aeronaves com fly-by-wire e materiais compósitos avançados. A AC 25.571-1D (2011) permanece como o principal documento de orientação para demonstração de conformidade com o §25.571 na versão vigente.</p>
+  <div class="nprm-box">
+    <div class="nprm-label">Sem NPRM identificado · 2023</div>
+    A Amdt 25-148 foi publicada em 2023 sem NPRM prévio identificado nos registros disponíveis, caracterizando ação regulatória de clarificação técnica. A emenda consolidou as disposições de LOV da Amdt 25-132 e eliminou ambiguidades interpretativas identificadas na aplicação prática do requisito, sem alterar a arquitetura conceitual do §25.571.
+  </div>
+  <div class="quote teal">
+    <em>"An evaluation of the strength, detail design, and fabrication must show that catastrophic failure due to fatigue, corrosion, manufacturing defects, or accidental damage, will be avoided throughout the operational life of the airplane."</em>
+    <div class="quote-source">§25.571(a), Amdt 25-148 · texto original FAA · 2023</div>
+  </div>
+  <div class="delta">
+    <div class="delta-before"><div class="delta-label">ANTES</div>Texto da Amdt 25-132 com disposições de LOV e WFD; algumas ambiguidades interpretativas identificadas na aplicação prática, particularmente na relação entre LOV e programas de manutenção de aeronaves em serviço.</div>
+    <div class="delta-after"><div class="delta-label">MUDANÇA ESSENCIAL</div>Clarificação e consolidação das disposições de LOV sem alteração da arquitetura conceitual; eliminação de ambiguidades interpretativas; confirmação da maturidade regulatória do regime de damage tolerance com LOV e WFD como paradigma vigente de certificação estrutural.</div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="background:var(--teal)">AC</span>
+    <h2>Advisory Circulars — Meios de Cumprimento Aceitáveis para §25.571</h2>
+  </div>
+
+  <p>
+    As Advisory Circulars (ACs) emitidas pela FAA não possuem força regulatória per se, mas constituem os meios de cumprimento aceitáveis (<em>acceptable means of compliance</em> — MoC) reconhecidos pela autoridade para demonstração de conformidade com os requisitos de §25.571. No contexto da avaliação de tolerância ao dano e fadiga de estruturas de aeronaves de transporte, a cadeia de ACs vinculadas a §25.571 documenta mais de quatro décadas de evolução técnica e regulatória, refletindo o amadurecimento das metodologias de análise estrutural, a incorporação de conceitos como <em>Widespread Fatigue Damage</em> (WFD) e o estabelecimento do <em>Limit of Validity</em> (LOV) do programa de manutenção estrutural. A AC vigente — AC 25.571-1D — consolida e substitui todas as revisões anteriores, integrando orientações sobre dano discreto, WFD e LOV em um único documento de referência para fabricantes, modificadores, autoridades estrangeiras e engenheiros de certificação da FAA.
+  </p>
+
+  <!-- AC principal com análise rica -->
+  <div class="nprm-box">
+    <div class="nprm-label">AC 25.571-1D (13/01/2011) — AC vigente · MoC principal para §25.571</div>
+    <p>
+      A AC 25.571-1D estabelece a orientação aceita pela FAA para demonstração de conformidade com as disposições de 14 CFR Part 25 relativas à avaliação de tolerância ao dano e fadiga de estruturas de aeronaves de transporte categoria. Seu escopo abrange: (1) a avaliação de tolerância ao dano (<em>damage tolerance evaluation</em>) de estruturas primárias, incluindo Elementos Estruturais Principais (<em>Principal Structural Elements</em> — PSEs) e estruturas de controle de voo (<em>Flight Control Structure</em> — FCS); (2) a avaliação de fadiga para estruturas classificadas como <em>safe-life</em>; (3) a identificação e mitigação de WFD dentro do <em>Design Service Goal</em> (DSG) e além dele, por meio do estabelecimento do LOV; e (4) orientações sobre dano de fonte discreta (<em>discrete source damage</em>). A AC organiza seu conteúdo em seis apêndices técnicos, cobrindo desde ensaios de fadiga em escala real (<em>full-scale fatigue testing</em>) até exemplos de alterações que podem exigir tais ensaios, além de listas de PSEs, FCS e estruturas susceptíveis a WFD. Cancela formalmente a AC 25.571-1C de 29 de abril de 1998.
+    </p>
+    <p>
+      Do ponto de vista prático de certificação, a AC 25.571-1D é o documento de referência primário para qualquer programa de substantiação estrutural submetido à FAA sob §25.571, seja em certificação de tipo original, emenda de certificado de tipo (STC) ou alteração maior. Sua adoção não é mandatória, mas a FAA reserva-se o direito de exigir substantiação adicional ou alterações de projeto caso o método alternativo proposto pelo requerente não resulte em conformidade demonstrável com o requisito regulatório subjacente.
+    </p>
+  </div>
+
+  <div class="quote teal">
+    <em>"This material is neither mandatory nor regulatory in nature and does not constitute a regulation. It describes acceptable means, but not the only means, for demonstrating compliance with the applicable regulations. The FAA will consider other methods of demonstrating compliance that an applicant may elect to present. While these guidelines are not mandatory, they are derived from extensive FAA and industry experience in determining compliance with the relevant regulations."</em>
+    <div class="quote-source">AC 25.571-1D, §2(b) — Applicability · FAA, 13 jan. 2011</div>
+  </div>
+
+  <div class="quote teal">
+    <em>"This AC also includes guidance pertaining to discrete source damage [...] guidance for compliance with the provisions of Title 14, Code of Federal Regulations (14 CFR) part 25, pertaining to the requirements for damage-tolerance and fatigue evaluation of transport category aircraft structure, including evaluation of widespread fatigue damage (WFD) and establishing a limit of validity of the engineering data that supports the structural-maintenance program (hereafter referred to as the LOV)."</em>
+    <div class="quote-source">AC 25.571-1D, §1(a) — Purpose · FAA, 13 jan. 2011</div>
+  </div>
+
+  <!-- Outras ACs relacionadas -->
+  <p>
+    Além da AC 25.571-1D, um conjunto significativo de ACs relacionadas delimita o ecossistema técnico-regulatório de §25.571, abordando domínios que intersectam diretamente com a avaliação estrutural de tolerância ao dano: cargas dinâmicas de rajada (AC 25.341-1), substantiação aeroelástica (AC 25.629-1C), estrutura composta (AC 20-107B), avaliação de reparos em fuselagens pressurizadas (AC 120-73), programas de integridade estrutural continuada (AC 91-56B) e gerenciamento de fadiga em serviço (AC 91-82A). Cada uma dessas ACs opera em interface com §25.571 ao definir metodologias de análise cujos resultados alimentam diretamente a avaliação de tolerância ao dano — seja por meio de espectros de carga, propriedades de materiais compostos, ou critérios de inspeção derivados de análises de propagação de trinca. A compreensão integrada dessas ACs é indispensável para a condução de programas de certificação estrutural completos.
+  </p>
+
+  <div class="pan-block navy">
+    <div class="pan-block-head">Cadeia histórica de revisões da AC 25.571 e ACs do ecossistema estrutural</div>
+    <div class="pan-block-body">
+      <p>
+        A evolução da AC 25.571 acompanha diretamente as emendas regulatórias de §25.571 e o avanço do estado da arte em análise estrutural. A AC 25.571-1 original (1978) foi emitida em resposta ao programa de revisão regulatória iniciado em 1976 (41 FR 50956), que resultou na expansão do escopo de §25.571 e na supressão de §25.573. A revisão 1A (1986) incorporou orientações sobre dano de fonte discreta. A revisão 1B (1997) adicionou critérios para desenvolvimento de fatores de dispersão (<em>scatter factors</em>) em certificação. A revisão 1C (1998) introduziu orientações para prevenção de WFD dentro do DSG e determinação de limiares de inspeção por fadiga. A revisão vigente 1D (2011) representa a consolidação mais abrangente, removendo orientações de WFD da 1C e substituindo-as por um framework completo de LOV, alinhado às emendas regulatórias que formalizaram os requisitos de WFD em §25.571. No ecossistema mais amplo, ACs como a AC 91-56B (programa de integridade estrutural continuada) e a AC 91-82A (gerenciamento de fadiga em serviço) complementam a AC 25.571-1D ao endereçar a fase operacional pós-certificação, enquanto a AC 120-73 provê metodologia específica para avaliação de tolerância ao dano em reparos de fuselagens pressurizadas — domínio de alta criticidade para operadores de aeronaves envelhecidas.
+      </p>
+    </div>
+    <div class="chips">
+      <span class="chip navy">AC 25.571-1 (1978) · Histórica</span>
+      <span class="chip navy">AC 25.571-1A (1986) · Histórica</span>
+      <span class="chip navy">AC 25.571-1B (1997) · Histórica</span>
+      <span class="chip navy">AC 25.571-1C (1998) · Histórica</span>
+      <span class="chip navy">AC 25.571-1D (2011) · Vigente · MoC Principal</span>
+      <span class="chip navy">AC 91-56B (2008) · Vigente</span>
+      <span class="chip navy">AC 91-82A (2012) · Vigente</span>
+      <span class="chip navy">AC 120-73 (2000) · Vigente</span>
+      <span class="chip navy">AC 20-107B (2009) · Vigente</span>
+      <span class="chip navy">AC 25.341-1 (2014) · Vigente</span>
+      <span class="chip navy">AC 25.629-1C (2024) · Vigente</span>
+      <span class="chip navy">AC 25-20 (1996) · Vigente</span>
+      <span class="chip navy">AC 25-24 (2000) · Vigente</span>
+      <span class="chip navy">AC 25.775-1 (2003) · Vigente</span>
+      <span class="chip navy">AC 25.905-1 (2000) · Vigente</span>
+      <span class="chip navy">AC 39-10 (2016) · Vigente</span>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- PANORAMA REGULATÓRIO -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="background:var(--purple)">★</span>
+    <h2>Panorama regulatório — SCs, ELOS e Isenções</h2>
+  </div>
+  <p>O §25.571 — que governa a avaliação de tolerância ao dano e fadiga estrutural — é um dos requisitos mais tecnicamente densos do Part 25, e seu panorama regulatório reflete essa complexidade. A análise dos 38 Special Conditions, 12 ELOS e 37 Exemptions revela três vetores dominantes: (1) a incapacidade do texto original do §25.571 de acomodar a interação entre sistemas eletrônicos/hidráulicos e a estrutura primária em aeronaves fly-by-wire e altamente integradas; (2) a necessidade de estabelecer metodologias alternativas para eventos de parada súbita de motor (sudden engine stop) em configurações de nacele não contempladas pela regra base; e (3) a proliferação de isenções relacionadas a instalações de antenas e modificações de fuselagem que alteram o campo de tensões em estruturas certificadas. O volume e a diversidade dos documentos associados indicam que §25.571 opera, na prática, como um requisito de envelope aberto — a regra escrita define o princípio, mas a aplicação real é negociada caso a caso via Issue Papers, Special Conditions e ELOS Findings.</p>
+
+<div class="sec-title">Special Conditions — temas dominantes</div>
+
+<div class="pan-block teal">
+  <div class="pan-block-head">Interação Sistemas–Estrutura (Interaction of Systems and Structure) — 18 SCs</div>
+  <div class="pan-block-body">Este é o tema quantitativamente dominante no universo de SCs associados ao §25.571. A proliferação desses documentos a partir de 2000 reflete uma lacuna estrutural na regulamentação: o §25.571 foi concebido para estruturas passivas, sem contemplar o papel ativo que sistemas fly-by-wire, controles de carga ativa (load alleviation) e sistemas hidráulicos redundantes exercem sobre o espectro de cargas estruturais em serviço. Em aeronaves como o Boeing 787, Airbus A380 e Dassault Falcon 7X, os sistemas podem tanto reduzir quanto amplificar cargas dependendo do modo de falha — e o §25.571 original não provê critério para avaliar essa dualidade. As SCs neste grupo exigem que o fabricante demonstre que falhas de sistema não introduzem carregamentos não contemplados no espectro de fadiga certificado, e que a estrutura permanece tolerante ao dano mesmo após degradação sistêmica. A cobertura abrange praticamente toda a frota de transporte moderno: Boeing (737-700 IGW, 737-900ER, 747-8, 767-300, 787-8), Airbus (A340-500/600, A380-800), Bombardier (CL-600-2E25), Gulfstream (GIV-X, GVI), Dassault (Falcon 7X), Embraer (EMB-135BJ, 170-100/200), Alenia (C-27J) e McDonnell Douglas (MD-17).</div>
+  <div class="chips">
+    <span class="chip teal">25-164-SC (2000)</span>
+    <span class="chip teal">25-201-SC (2002)</span>
+    <span class="chip teal">25-207-SC (2002)</span>
+    <span class="chip teal">25-258-SC (2004)</span>
+    <span class="chip teal">25-316-SC (2006)</span>
+    <span class="chip teal">25-346-SC (2007)</span>
+    <span class="chip teal">25-347-SC (2007)</span>
+    <span class="chip teal">25-354-SC (2007)</span>
+    <span class="chip teal">25-354A-SC (2011)</span>
+    <span class="chip teal">25-376-SC (2009)</span>
+    <span class="chip teal">25-388-SC (2009)</span>
+    <span class="chip teal">25-388A-SC (2011)</span>
+    <span class="chip teal">25-390-SC (2009)</span>
+    <span class="chip teal">25-412-SC (2011)</span>
+    <span class="chip teal">25-434-SC (2011)</span>
+    <span class="chip teal">25-151-SC (1999)</span>
+  </div>
+</div>
+
+<div class="pan-block teal">
+  <div class="pan-block-head">Sudden Engine Stop — Cargas de Fadiga por Parada Súbita de Motor — 4 SCs</div>
+  <div class="pan-block-body">O evento de parada súbita de motor (sudden engine stop — SES) gera um pulso de torque e cargas de flexão na estrutura da nacele, do pilone e da asa que não são adequadamente endereçados pelo espectro de fadiga convencional do §25.571. Para motores de alto bypass com grandes diâmetros de fan — característicos das famílias ERJ 190 e EMB 170 — a magnitude e a assimetria desse pulso são suficientes para introduzir danos por fadiga em regiões críticas não cobertas pelos ciclos de voo normais. As SCs neste grupo, todas associadas à Embraer, estabelecem requisitos específicos para a demonstração de tolerância ao dano considerando o SES como evento de carregamento discreto, com definição de espectro de missão combinado e critérios de inspeção derivados. A recorrência do tema em múltiplas SCs para a mesma família de aeronaves (ERJ 190 aparece em dois documentos distintos — 25-05-296-SC e 25-296-SC) indica iterações no processo de certificação e refinamento dos critérios ao longo do desenvolvimento do programa.</div>
+  <div class="chips">
+    <span class="chip teal">25-05-296-SC (2005)</span>
+    <span class="chip teal">25-296-SC (2005)</span>
+    <span class="chip teal">25-231-SC (2003)</span>
+  </div>
+</div>
+
+<div class="pan-block teal">
+  <div class="pan-block-head">SCs Históricos — Aeronaves Europeias e Primeiras Aplicações (1972–1981) — 6 SCs</div>
+  <div class="pan-block-body">O conjunto de SCs emitidos entre 1972 e 1981 representa a fase de consolidação do §25.571 como requisito de tolerância ao dano, período em que a FAA ainda negociava a aplicação dos princípios de damage tolerance a projetos europeus e a aeronaves de jato executivo de menor porte. As SCs para Concorde/BAC (25-43-EU-12), VFW-614 (25-60-EU-19), Learjet 24D/25B/35/36 (25-72-CE-8), Falcon 50 (25-86-EU-24), Canadair CL-600 (25-94-EA-12) e Cessna 650 (25-102-NM-7) refletem a dificuldade de aplicar os critérios de inspeção e vida residual do §25.571 a estruturas projetadas sob filosofias de safe-life europeias ou a fuselagens pressurizadas de menor escala. Esses documentos estabeleceram precedentes metodológicos que influenciaram diretamente a redação das emendas subsequentes ao §25.571 e os Advisory Circulars associados (AC 25.571-1D).</div>
+  <div class="chips">
+    <span class="chip teal">25-43-EU-12 (1972)</span>
+    <span class="chip teal">25-60-EU-19 (1975)</span>
+    <span class="chip teal">25-72-CE-8 (1976)</span>
+    <span class="chip teal">25-86-EU-24 (1979)</span>
+    <span class="chip teal">25-94-EA-12 (1980)</span>
+    <span class="chip teal">25-102-NM-7 (1981)</span>
+  </div>
+</div>
+
+<div class="sec-title">ELOS — equivalência aceita pela FAA</div>
+
+<div class="pan-block amber">
+  <div class="pan-block-head">Limit of Validity (LOV) e Widespread Fatigue Damage (WFD) — Metodologias Alternativas</div>
+  <div class="pan-block-body">O grupo mais significativo de ELOS Findings associados ao §25.571 trata da demonstração de equivalência para os requisitos de Limit of Validity (LOV) e Widespread Fatigue Damage (WFD), introduzidos pela Emenda 96 ao §25.571 (2011). Para aeronaves já em produção ou em certificação avançada quando a emenda foi publicada — notadamente as famílias Boeing 777 (777-200LR, 777-300ER) e 787 — a aplicação literal dos novos critérios de WFD exigiria análises e ensaios que não eram tecnicamente viáveis dentro do cronograma de certificação. Os ELOS Findings ST17720LA-T-A-1, ST11148IB-T-A-4 e AT3908SE-T-A-12 para a família 777, e PS13-0546-A-21 para o 787-10, documentam as bases técnicas aceitas pela FAA para demonstrar que os programas de inspeção e os critérios de projeto adotados proveem nível equivalente de segurança contra iniciação e propagação de WFD, sem a execução completa dos ensaios de vida dupla exigidos pela regra. O ELOS ODA-2498-05-A-1 para o 787 (séries -8, -9 e -10) aborda especificamente a resistência a impacto de pássaro em estruturas de material composto — tema para o qual o §25.571 não provê critério explícito de dano tolerável em estruturas CFRP.</div>
+  <div class="chips">
+    <span class="chip amber">ST17720LA-T-A-1 (777-200LR/300ER)</span>
+    <span class="chip amber">ST11148IB-T-A-4 (777-300ER)</span>
+    <span class="chip amber">AT3908SE-T-A-12 (777-200LR/300ER)</span>
+    <span class="chip amber">PS13-0546-A-21 (787-10)</span>
+    <span class="chip amber">ODA-2498-05-A-1 (787-8/9/10)</span>
+    <span class="chip amber">PS13-1000-A-11 (777-9)</span>
+  </div>
+</div>
+
+<div class="pan-block amber">
+  <div class="pan-block-head">Instruções de Aeronavegabilidade Continuada (ICA) e Inspeção Estrutural — Airbus A350 e Boeing 737 MAX</div>
+  <div class="pan-block-body">Os ELOS TC0544IB-T-G-5 (Airbus A350-900/1000) e PS15-0560-A-10 (Boeing 737-8/9/7/82) abordam aspectos complementares do §25.571: o primeiro trata da adequação das ICAs para inspeção estrutural em estruturas de material composto do A350, onde os métodos de inspeção não destrutiva (NDI) convencionais podem não detectar danos internos com a mesma confiabilidade que em estruturas metálicas — exigindo equivalência na probabilidade de detecção (POD). O segundo documenta a base de equivalência para avaliação de tolerância ao dano e fadiga no 737 MAX, programa que passou por escrutínio regulatório intensificado após 2019. Ambos os documentos evidenciam que o §25.571, mesmo após a Emenda 96, não provê orientação suficientemente específica para estruturas compostas de grande escala, criando espaço recorrente para ELOS Findings nessa área.</div>
+  <div class="chips">
+    <span class="chip amber">TC0544IB-T-G-5 (A350-900/1000)</span>
+    <span class="chip amber">PS15-0560-A-10 (737-8/9/7)</span>
+  </div>
+</div>
+
+<div class="pan-block amber">
+  <div class="pan-block-head">Casos Específicos — Thrust Reversers, LOV e Instalações Especiais</div>
+  <div class="pan-block-body">O ELOS TC2548WI-T-P-6 para o Cessna 680 (Citation Sovereign) trata de reversores de empuxo — componentes que introduzem cargas cíclicas de alta magnitude na estrutura da nacele e do pilone, com espectro de fadiga distinto do voo normal. A equivalência aceita pela FAA neste caso estabelece precedente para a certificação de reversores em jatos executivos de médio porte, onde o volume de dados de fadiga em serviço é menor que em aeronaves de transporte. O ELOS TC8700AT-T-A-20 para o Gulfstream GVI aborda o estabelecimento do LOV — parâmetro central do §25.571(b) pós-Emenda 96 — para uma aeronave executiva de longo alcance, documentando a metodologia aceita para correlacionar horas de voo, ciclos de pressurização e dados de espectro de missão em uma frota de operação diversificada. O ELOS ST2484DE-T-A-2 para o Douglas Super DC-3 com tanque de retardante de fogo representa um caso atípico: instalação de missão especial em aeronave de design histórico, onde a avaliação de tolerância ao dano da estrutura modificada não pode seguir os critérios padrão do §25.571 por ausência de dados de fadiga representativos.</div>
+  <div class="chips">
+    <span class="chip amber">TC2548WI-T-P-6 (Cessna 680/680A)</span>
+    <span class="chip amber">TC8700AT-T-A-20 (Gulfstream GVI)</span>
+    <span class="chip amber">ST2484DE-T-A-2 (Super DC-3)</span>
+  </div>
+</div>
+
+<div class="sec-title">Exemptions — padrão dominante</div>
+
+<div class="pan-block navy">
+  <div class="pan-block-head">Instalações de Antenas e Modificações de Fuselagem — Padrão Dominante nas Exemptions</div>
+  <div class="pan-block-body">A análise das 37 Exemptions associadas ao §25.571 revela um padrão operacional claro: a grande maioria dos pedidos origina-se de operadores e modificadores (STCs) que instalam antenas de conectividade (Wi-Fi, satélite, broadband) em fuselagens de aeronaves certificadas. Empresas como Gogo (anteriormente Aircell Broadband), Row 44, Plane Antennas and Security Systems e DRB Aviation Consultants figuram repetidamente, frequentemente com múltiplas versões do mesmo pedido (sufixos A, B), indicando renovações ou ampliações de escopo. A relevância para o §25.571 é direta: qualquer penetração na fuselagem
+</div>
+
+<hr>
+
+</div><!-- /page -->
+
+<footer>
+  <div><strong>Rule Machine</strong> · Análise regulatória 14 CFR Part 25</div>
+  <div>§25.571 · 10 emendas · 38 SCs · 12 ELOS · 37 Exemptions · 1962–2023 · DRS/FAA</div>
+</footer>
+
+<script>
+function switchTab(group, id) {
+  document.querySelectorAll('[id^="' + group + '-"]').forEach(p => p.classList.remove('active'));
+  var el = document.getElementById(group + '-' + id);
+  if (el) el.classList.add('active');
+  event.currentTarget.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+function toggleCard(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+</script>
+</body>
+</html>

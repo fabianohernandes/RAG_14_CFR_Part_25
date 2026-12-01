@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-beasties-container>
+<head>
+  <meta charset="utf-8">
+  <title>Dynamic Regulatory System</title>
+  <base href="/">
+
+  <!-- 
+    https://www.ssa.gov - to Enable ANDI on drs application; whitelisted ssa.gov
+    https://ajax.googleapis - ANDI Being dependant on chrome plugin api's; whitelisted googleapi's
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- <meta http-equiv="Content-Security-Policy" 
+        content="default-src 'self';
+          frame-src 'self' blob:;
+          script-src 'self' 'unsafe-eval' https://www.ssa.gov https://ajax.googleapis.com https://www.faa.gov;
+          style-src 'self' 'unsafe-inline' https://www.ssa.gov;
+          font-src 'self' data:;
+          img-src 'self' https://www.ssa.gov https://faa.d2.sc.omtrdc.net/ data: blob:;
+          connect-src 'self' https://dpm.demdex.net"> -->
+  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+  <script src="https://www.faa.gov/script/omniture/appMeasurement.js"></script>
+  
+  <!-- Google tag (gtag.js) -->
+  <script>
+    //Detect environment from URL and apply appropriate GA4 tag
+    (function () {
+      let gTagId;
+      let ga4Initialized = false;
+
+      function getCookie(name) {
+        const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        return match ? decodeURIComponent(match[2]) : '';
+      }
+
+      function initGA4() {
+        if (ga4Initialized) return;
+
+        const env = getCookie('env');
+        if (!env) {
+          setTimeout(initGA4, 500);
+          return;
+        }
+
+        if (env === 'development') {
+          gTagId = 'G-YX8JP2MLGM';
+        } else if (env === 'test') {
+          gTagId = 'G-17ZV4BZPMX';
+        } else if (env === 'production') {
+          gTagId = 'G-Y24MVBGSYZ';
+        } else {
+          return;
+        }
+
+        ga4Initialized = true;
+
+        //Load gtag.js dynamically with correct ID
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + gTagId;
+        document.head.appendChild(script);
+
+        globalThis.dataLayer = globalThis.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        globalThis.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', gTagId);
+
+        //Set user_type immediately to avoid empty user_type tracking on Analytics
+        const userCookie = getCookie('user');
+        const userType = userCookie === 'I' ? 'internal' : userCookie === 'E' ? 'external' : 'guest';
+        gtag('set', 'user_properties', { user_type: userType });
+      }
+
+      initGA4();
+    })();
+  </script>
+<style>:root{--bs-blue:#0d6efd;--bs-indigo:#6610f2;--bs-purple:#6f42c1;--bs-pink:#d63384;--bs-red:#dc3545;--bs-orange:#fd7e14;--bs-yellow:#ffc107;--bs-green:#198754;--bs-teal:#20c997;--bs-cyan:#0dcaf0;--bs-black:#000;--bs-white:#fff;--bs-gray:#6c757d;--bs-gray-dark:#343a40;--bs-gray-100:#f8f9fa;--bs-gray-200:#e9ecef;--bs-gray-300:#dee2e6;--bs-gray-400:#ced4da;--bs-gray-500:#adb5bd;--bs-gray-600:#6c757d;--bs-gray-700:#495057;--bs-gray-800:#343a40;--bs-gray-900:#212529;--bs-primary:#0d6efd;--bs-secondary:#6c757d;--bs-success:#198754;--bs-info:#0dcaf0;--bs-warning:#ffc107;--bs-danger:#dc3545;--bs-light:#f8f9fa;--bs-dark:#212529;--bs-primary-rgb:13,110,253;--bs-secondary-rgb:108,117,125;--bs-success-rgb:25,135,84;--bs-info-rgb:13,202,240;--bs-warning-rgb:255,193,7;--bs-danger-rgb:220,53,69;--bs-light-rgb:248,249,250;--bs-dark-rgb:33,37,41;--bs-primary-text-emphasis:#052c65;--bs-secondary-text-emphasis:#2b2f32;--bs-success-text-emphasis:#0a3622;--bs-info-text-emphasis:#055160;--bs-warning-text-emphasis:#664d03;--bs-danger-text-emphasis:#58151c;--bs-light-text-emphasis:#495057;--bs-dark-text-emphasis:#495057;--bs-primary-bg-subtle:#cfe2ff;--bs-secondary-bg-subtle:#e2e3e5;--bs-success-bg-subtle:#d1e7dd;--bs-info-bg-subtle:#cff4fc;--bs-warning-bg-subtle:#fff3cd;--bs-danger-bg-subtle:#f8d7da;--bs-light-bg-subtle:#fcfcfd;--bs-dark-bg-subtle:#ced4da;--bs-primary-border-subtle:#9ec5fe;--bs-secondary-border-subtle:#c4c8cb;--bs-success-border-subtle:#a3cfbb;--bs-info-border-subtle:#9eeaf9;--bs-warning-border-subtle:#ffe69c;--bs-danger-border-subtle:#f1aeb5;--bs-light-border-subtle:#e9ecef;--bs-dark-border-subtle:#adb5bd;--bs-white-rgb:255,255,255;--bs-black-rgb:0,0,0;--bs-font-sans-serif:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans","Liberation Sans",Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";--bs-font-monospace:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--bs-gradient:linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, 0));--bs-body-font-family:var(--bs-font-sans-serif);--bs-body-font-size:1rem;--bs-body-font-weight:400;--bs-body-line-height:1.5;--bs-body-color:#212529;--bs-body-color-rgb:33,37,41;--bs-body-bg:#fff;--bs-body-bg-rgb:255

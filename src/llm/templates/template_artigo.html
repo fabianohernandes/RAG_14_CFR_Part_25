@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolução do §{{SECAO}} — Rule Machine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #1C3A5E;
+    --teal:   #0F6E56;
+    --amber:  #854F0B;
+    --purple: #3C3489;
+    --gray:   #5F5E5A;
+    --lgray:  #F1EFE8;
+    --border: #D3D1C7;
+    --text:   #2C2C2A;
+    --bg:     #FAFAF8;
+    --white:  #FFFFFF;
+    --teal-l: #E1F5EE;
+    --amber-l:#FFF3E0;
+    --purp-l: #EEEDFE;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── CAPA ── */
+  .cover {
+    background: var(--navy);
+    color: white;
+    padding: 3.5rem 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    top: 40px; right: 60px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .cover-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 1rem;
+  }
+  .cover h1 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  .cover h1 span { color: #5DCAA5; }
+  .cover-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    max-width: 520px;
+    margin-bottom: 2rem;
+  }
+  .cover-meta {
+    display: flex; gap: 2rem;
+    font-size: 12px; color: rgba(255,255,255,0.4);
+  }
+  .cover-meta span { color: rgba(255,255,255,0.7); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── ABSTRACT ── */
+  .abstract {
+    border-left: 3px solid var(--navy);
+    padding: 1.25rem 1.5rem;
+    margin: 2.5rem 0;
+    background: var(--white);
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+
+  /* ── 2 COLUNAS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin: 2.5rem 0;
+  }
+
+  /* ── LINHA DO TEMPO ── */
+  .timeline { position: relative; padding-left: 0; }
+  .tl-title {
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray);
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+  .tl-axis {
+    position: absolute; left: 72px; top: 38px; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .tl-item {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 0;
+    position: relative; padding: 4px 0;
+  }
+  .tl-year {
+    width: 62px; text-align: right;
+    font-size: 11px; color: var(--gray);
+    font-family: 'IBM Plex Mono', monospace;
+    flex-shrink: 0;
+  }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); border: 2px solid var(--white);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .tl-dot.big { width: 14px; height: 14px; }
+  .tl-dot.teal   { background: #0F6E56; }
+  .tl-dot.amber  { background: #EF9F27; }
+  .tl-dot.purple { background: #534AB7; }
+  .tl-badge {
+    font-size: 10.5px; padding: 2px 8px;
+    border-radius: 4px; background: var(--lgray);
+    color: var(--gray); font-weight: 500;
+    white-space: nowrap;
+  }
+  .tl-badge.teal   { background: #E1F5EE; color: #085041; }
+  .tl-badge.amber  { background: #FFF3E0; color: #633806; }
+  .tl-badge.purple { background: #EEEDFE; color: #26215C; }
+  .tl-connector {
+    position: absolute; left: 72px;
+    width: 1px; background: var(--border);
+  }
+
+  /* ── SEÇÕES DO ARTIGO ── */
+  .section { margin-bottom: 2.5rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .section-num {
+    font-size: 11px; font-weight: 600;
+    color: var(--white); background: var(--navy);
+    border-radius: 3px; padding: 1px 7px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 1.15rem; font-weight: 600;
+    color: var(--navy); line-height: 1.3;
+  }
+  p { margin-bottom: 0.75rem; text-align: justify; }
+
+  /* ── CAIXA DE CITAÇÃO ── */
+  .quote {
+    margin: 1rem 0;
+    border-left: 4px solid;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 6px 6px 0;
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13px; line-height: 1.7;
+    font-style: italic;
+  }
+  .quote.teal   { border-color: #0F6E56; background: #E1F5EE; color: #085041; }
+  .quote.amber  { border-color: #EF9F27; background: #FFF3E0; color: #633806; }
+  .quote.purple { border-color: #534AB7; background: #EEEDFE; color: #26215C; }
+  .quote.navy   { border-color: #1C3A5E; background: #EEF3F8; color: #1C3A5E; }
+  .quote-source {
+    font-size: 10.5px; font-style: normal;
+    color: var(--gray); margin-top: 0.4rem;
+    text-align: right; font-weight: 500;
+  }
+
+  /* ── CAIXA DE CONTEXTO (NPRM) ── */
+  .nprm-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.75rem 0;
+    font-size: 12.5px;
+  }
+  .nprm-label {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--gray); margin-bottom: 0.35rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nprm-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--amber);
+  }
+
+  /* ── DIVISOR ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* ── RODAPÉ ── */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,0.5);
+    padding: 1.5rem 4rem; font-size: 11px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+
+  /* ── TABS ── */
+  .tab-bar { display:flex; gap:0; border-bottom:1px solid var(--border); margin:1.5rem 0 0; }
+  .tab-btn { padding:8px 18px; font-size:12px; font-weight:500; color:var(--gray); background:none; border:none; border-bottom:2px solid transparent; cursor:pointer; transition:color .15s,border-color .15s; white-space:nowrap; }
+  .tab-btn:hover { color:var(--navy); }
+  .tab-btn.active { color:var(--navy); border-bottom-color:var(--navy); }
+  .tab-pane { display:none; padding:1.25rem 0 0; }
+  .tab-pane.active { display:block; }
+
+  /* ── PANORAMA ── */
+  .panorama { margin:2.5rem 0 0; border-top:2px solid var(--navy); padding-top:2rem; }
+  .panorama-title { font-family:'IBM Plex Serif',serif; font-size:1.2rem; font-weight:600; color:var(--navy); margin-bottom:.25rem; }
+  .panorama-sub { font-size:12px; color:var(--gray); margin-bottom:1.25rem; }
+  .metrics-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:1.25rem; }
+  .metric-card { background:var(--white); border:1px solid var(--border); border-radius:6px; padding:.75rem 1rem; }
+  .metric-val { font-size:28px; font-weight:600; line-height:1; }
+  .metric-val.navy{color:var(--navy)} .metric-val.teal{color:var(--teal)} .metric-val.amber{color:var(--amber)} .metric-val.purple{color:var(--purple)}
+  .metric-lbl { font-size:11.5px; color:var(--gray); margin-top:3px; }
+  .metric-detail { font-size:10px; color:#bbb; margin-top:2px; }
+
+  /* ── CARDS EXPANDÍVEIS ── */
+  .sc-card { border:1px solid var(--border); border-radius:6px; margin-bottom:8px; overflow:hidden; }
+  .sc-card-head { padding:.7rem 1rem; cursor:pointer; display:flex; align-items:flex-start; gap:10px; background:var(--white); transition:background .12s; }
+  .sc-card-head:hover { background:var(--lgray); }
+  .sc-card-meta { display:flex; align-items:center; gap:8px; margin-bottom:3px; flex-wrap:wrap; }
+  .sc-num { font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:var(--navy); background:#EEF3F8; padding:1px 6px; border-radius:3px; }
+  .sc-year { font-size:11px; color:var(--gray); }
+  .sc-make { font-size:11px; color:var(--gray); font-style:italic; }
+  .sc-title { font-size:12.5px; font-weight:500; color:var(--text); line-height:1.4; flex:1; }
+  .sc-toggle { font-size:12px; color:var(--gray); margin-left:auto; flex-shrink:0; transition:transform .2s; padding-top:2px; }
+  .sc-card.open .sc-toggle { transform:rotate(90deg); }
+  .sc-card-head > div { flex:1; }
+  .sc-card-body { display:none; padding:.75rem 1rem 1rem; border-top:1px solid var(--lgray); background:var(--bg); }
+  .sc-card.open .sc-card-body { display:block; }
+  .doc-label { display:inline-block; font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--gray); margin-bottom:.3rem; margin-right:6px; }
+  .doc-summary { margin-bottom:.6rem; font-size:12.5px; line-height:1.65; color:var(--text); }
+  .doc-rule { margin-bottom:.6rem; font-size:12px; line-height:1.65; color:#444; background:var(--white); border-left:3px solid var(--teal); padding:.6rem .8rem; border-radius:0 4px 4px 0; font-family:'IBM Plex Serif',serif; }
+  .doc-supp { margin-bottom:.6rem; font-size:12px; line-height:1.65; color:var(--gray); background:var(--white); border-left:3px solid var(--border); padding:.6rem .8rem; border-radius:0 4px 4px 0; }
+  .doc-footer { margin-top:.6rem; }
+  .doc-link { font-size:11px; color:var(--navy); text-decoration:none; border:1px solid var(--border); border-radius:3px; padding:3px 8px; }
+  .doc-link:hover { background:var(--lgray); }
+
+  /* ── BLOCOS DE PANORAMA ── */
+  .pan-block { background:var(--white); border:1px solid var(--border); border-left:3px solid; border-radius:0 6px 6px 0; padding:.7rem 1rem; margin-bottom:.5rem; font-size:12.5px; }
+  .pan-block.teal{border-left-color:var(--teal)} .pan-block.amber{border-left-color:var(--amber)} .pan-block.purple{border-left-color:var(--purple)} .pan-block.navy{border-left-color:var(--navy)}
+  .pan-block-head { font-weight:600; color:var(--text); margin-bottom:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pan-block-body { color:var(--gray); line-height:1.65; margin-bottom:6px; }
+  .pan-chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chip { font-size:10px; font-weight:500; padding:2px 7px; border-radius:3px; }
+  .chip.teal{background:var(--teal-l);color:#085041} .chip.amber{background:var(--amber-l);color:#633806}
+  .chip.purple{background:var(--purp-l);color:#26215C} .chip.navy{background:#EEF3F8;color:var(--navy)} .chip.gray{background:var(--lgray);color:var(--gray)}
+
+  /* ── SECTION HEADER ── */
+  .pan-section-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--gray); margin:1rem 0 .6rem; display:flex; align-items:center; gap:8px; }
+  .pan-section-title::after { content:''; flex:1; border-top:1px solid var(--border); }
+
+  /* ── EX TABLE ── */
+  .ex-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:.5rem; }
+  .ex-table th { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--gray); border-bottom:1px solid var(--border); padding:4px 8px; text-align:left; }
+  .ex-table td { padding:5px 8px; border-bottom:1px solid var(--lgray); }
+  .ex-table tr:last-child td { border-bottom:none; }
+  .badge-grant{background:var(--teal-l);color:#085041;font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+  .badge-partial{background:var(--amber-l);color:#633806;font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+  .badge-denied{background:#FCEBEB;color:#791F1F;font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+  .badge-gray{background:var(--lgray);color:var(--gray);font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+
+  /* ── CITAÇÕES EXPANDIDAS ── */
+  .full-text-area { font-family:'IBM Plex Serif',serif; font-size:12.5px; line-height:1.8; color:var(--text); background:var(--white); border:1px solid var(--border); border-radius:6px; padding:1.25rem 1.5rem; margin:.75rem 0; white-space:pre-wrap; max-height:400px; overflow-y:auto; }
+  /* ── AMDT TAG inline ── */
+  .tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 6px; border-radius: 3px;
+    margin-right: 2px; vertical-align: middle;
+  }
+  .tag.teal   { background: #E1F5EE; color: #085041; }
+  .tag.amber  { background: #FFF3E0; color: #633806; }
+  .tag.purple { background: #EEEDFE; color: #26215C; }
+  .tag.gray   { background: var(--lgray); color: var(--gray); }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="cover">
+  <div class="page">
+    <div class="cover-label">Rule Machine · 14 CFR Part 25 · Análise regulatória</div>
+    <h1>Evolução do <span>§ {{SECAO}}</span></h1>
+    <p class="cover-sub">{{COVER_SUB}}</p>
+    <div class="cover-meta">
+      Versões analisadas: <span>{{N_EMENDAS}} emendas ({{ANO_CAR}}–{{ANO_FINAL}})</span>
+      &nbsp;·&nbsp; Ancestral: <span>{{ANCESTRAL}}</span>
+      &nbsp;·&nbsp; Fonte: <span>DRS/FAA · far_sections.jsonl</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ABSTRACT -->
+<div class="abstract">{{LEAD}}</div>
+
+<!-- DUAS COLUNAS: TIMELINE + INTRO -->
+<div class="two-col">
+  <div>
+    <div class="timeline">
+      <div class="tl-title">Linha do tempo</div>
+      <div class="tl-axis"></div>
+      {{TIMELINE_ROWS}}
+    </div>
+  </div>
+  <div>
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num" style="background:var(--teal)">✦</span>
+        <h2>Panorama</h2>
+      </div>
+      <p>{{EVOLUCAO_INTRO}}</p>
+    </div>
+
+    <!-- NÚCLEO TEXTUAL -->
+    <div class="nprm-box" style="border-left:3px solid var(--teal);background:#F0FAF6">
+      <div class="nprm-label">Núcleo textual — presente em todas as versões desde {{ANO_INICIAL}}</div>
+      {{NUCLEO_TEXTUAL}}
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- SEÇÕES DE EMENDAS (geradas pelo Claude) -->
+{{SECOES_EMENDAS}}
+
+<hr>
+
+<!-- PANORAMA REGULATÓRIO -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="background:var(--purple)">★</span>
+    <h2>Panorama regulatório — SCs, ELOS e Isenções</h2>
+  </div>
+  {{PANORAMA_BLOCO}}
+</div>
+
+<hr>
+
+</div><!-- /page -->
+
+<footer>
+  <div><strong>Rule Machine</strong> · Análise regulatória 14 CFR Part 25</div>
+  <div>§{{SECAO}} · {{N_EMENDAS}} emendas · {{N_SCS}} SCs · {{N_ELOS}} ELOS · {{N_EXS}} Exemptions · {{ANO_CAR}}–{{ANO_FINAL}} · DRS/FAA</div>
+</footer>
+
+<script>
+function switchTab(group, id) {
+  document.querySelectorAll('[id^="' + group + '-"]').forEach(p => p.classList.remove('active'));
+  var el = document.getElementById(group + '-' + id);
+  if (el) el.classList.add('active');
+  event.currentTarget.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+function toggleCard(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+</script>
+</body>
+</html>
