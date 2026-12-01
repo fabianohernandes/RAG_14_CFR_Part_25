@@ -41,7 +41,7 @@ Advisory Circulars 411 · AIR Policies 225 · 1.986 relações FAR<->NPRM. Pende
 ## API DRS/FAA (oficial, validada em 01/12/2026)
 - Base: `https://drs.faa.gov/api/drs/data-pull` · header `x-api-key: $DRS_API_KEY` (sem JWT).
 - Listar: `GET /{doctype}?offset=N` → `{summary:{count,totalItems,hasMoreItems}, documents:[...]}`; até 750 docs/página.
-- Filtrar: `POST /{doctype}/filtered` body `{"offset":0,"documentFilters":{"drs:status":["Current"]}}`. Usar para restringir à Part 25 (`drs:partNumber`).
+- Filtrar: `POST /{doctype}/filtered` body `{"offset":0,"documentFilters":{"drs:partNumber":["Part 25"]}}`. Valores são LISTAS; Part 25 = `"Part 25"` (não "25"). EXEMPTION não tem `drs:partNumber`.
 - Download: id = último segmento de `mainDocumentDownloadURL` → `GET /download/{id}` (retorna PDF).
 - Campos usam prefixo `drs:` (ex.: `drs:documentNumber`, `drs:partNumber`, `drs:sectionNumber`, `drs:status`).
 - Códigos: FAR, NPRM, CFRFRSFAR, SCFINAL, SCPROPOSED, ELOS, EXEMPTION, AC, AIR_POLICY.
