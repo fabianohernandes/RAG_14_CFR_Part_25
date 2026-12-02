@@ -351,3 +351,18 @@ def test_exemption_so_cache_filtrado_exige_paginacao_e_salva_bruto(setup):
     client.list_page.assert_called_once_with("EXEMPTION", offset=0, filters=None)
     assert json.loads(filtered.read_text(encoding="utf-8")) == [doc]
     assert json.loads((processed / "exemptions_all_drs.json").read_text(encoding="utf-8")) == [doc]
+
+
+def test_far_descartes_conhecidos_nao_reaparecem_em_faltantes(setup):
+    cfg, client, _ = setup
+    guids = ["GUID-A", *inventory.FAR_DESCARTES_CONHECIDOS]
+    client.list_page.return_value = page([{"documentGuid": guid} for guid in guids])
+    inventory.main(["--ids", "--types", "FAR"])
+    path = cfg["paths"]["processed_dir"] / "inventario_faltantes_FAR.json"
+    result = json.loads(path.read_text(encoding="utf-8"))
+    assert result["faltantes"] == []
+    assert result["sobrando"] == []
+    assert len(result["descartes_conhecidos"]) == 3
+    assert all(row["motivo"] for row in result["descartes_conhecidos"])
+    assert read_csv(cfg)[0]["faltando"] == "0"
+    assert read_csv(cfg)[0]["descartes_conhecidos"] == "3"

@@ -41,16 +41,7 @@ JWT_TOKEN     = os.environ.get("DRS_JWT", "")
 RATE_LIMIT    = 1.5  # segundos entre documentos
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
-OUT_RAW.mkdir(parents=True, exist_ok=True)
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-    handlers=[
-        logging.FileHandler("elos_download.log", encoding="utf-8"),
-        logging.StreamHandler(),
-    ]
-)
 log = logging.getLogger(__name__)
 
 SESSION = requests.Session()
@@ -176,7 +167,21 @@ def save_metadata_index(index: dict):
         json.dump(list(index.values()), f, ensure_ascii=False, indent=2)
 
 
+def _setup_output():
+    """Inicializa saídas apenas na execução do downloader legado."""
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[
+            logging.FileHandler("elos_download.log", encoding="utf-8"),
+            logging.StreamHandler(),
+        ]
+    )
+
+
 def main():
+    _setup_output()
     records = xlsx_to_records(XLSX_PATH)
     records = [r for r in records if r.get("guid")]
     log.info(f"Com GUID: {len(records)}")

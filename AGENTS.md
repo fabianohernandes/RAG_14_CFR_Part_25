@@ -18,6 +18,8 @@ Respostas curtas: código + 2-3 linhas de explicação. Sem ensaios.
 5. **Não alterar** `data/` manualmente, nem arquivos em `_temp/`, `.venv*/`.
 6. Não quebrar o que funciona: ao alterar um script existente, preserve formato de saída (nomes de arquivo, campos JSON).
 7. Todo código novo ganha teste em `tests/` (pytest, sem chamadas de rede reais; use mocks).
+8. **Consultar o precedente antes de resolver qualquer problema.** Consultar `LEIA-ME_Rule_Machine.md`, `LEMBRE-ME_projeto_RAG_Part25.md`, os scripts originais e `_temp/` para verificar como o projeto já tratava o caso. O projeto já estava resolvido na fase inicial; seguir o precedente.
+9. **Documento com qualquer dúvida NÃO é capturado.** Registrar em `data/processed/revisao_manual.json` com tipo, número, guid, motivo e URL DRS, para verificação in loco.
 
 ## Estrutura
 ```

@@ -25,7 +25,7 @@ import pdfplumber
 from bs4 import BeautifulSoup
 
 # ── Configuração ──────────────────────────────────────────────────────────────
-API_KEY  = os.environ.get("DRS_API_KEY", os.environ["DRS_API_KEY"])
+API_KEY  = os.environ.get("DRS_API_KEY", "")
 BASE     = "https://drs.faa.gov/api/drs/data-pull"
 HEADERS  = {"x-api-key": API_KEY}
 
@@ -40,16 +40,7 @@ POPPLER_PATH  = r"C:\Program Files\poppler-26.02.0\Library\bin"
 TESSERACT_CMD = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
-OUT_RAW.mkdir(parents=True, exist_ok=True)
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-    handlers=[
-        logging.FileHandler("ac_download.log", encoding="utf-8"),
-        logging.StreamHandler(),
-    ]
-)
 log = logging.getLogger(__name__)
 
 SESSION = requests.Session()
@@ -235,7 +226,21 @@ def save_metadata_index(index: dict):
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 
+def _setup_output():
+    """Inicializa saídas apenas na execução do downloader legado."""
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[
+            logging.FileHandler("ac_download.log", encoding="utf-8"),
+            logging.StreamHandler(),
+        ]
+    )
+
+
 def main():
+    _setup_output()
     # 1. Buscar metadados via API
     raw_docs = fetch_all_ac()
 

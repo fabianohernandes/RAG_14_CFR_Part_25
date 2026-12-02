@@ -22,15 +22,11 @@ OUT_METADATA = Path(r"C:\DEV\RAG_14_CFR_Part_25\data\part25\policies_metadata.js
 OUT_JSONL    = Path(r"C:\DEV\RAG_14_CFR_Part_25\data\part25\policies_index.jsonl")
 RAW_JSON     = Path(r"C:\DEV\RAG_14_CFR_Part_25\data\part25\policies_raw.json")
 
-API_KEY      = os.environ.get("DRS_API_KEY", os.environ["DRS_API_KEY"])
+API_KEY      = os.environ.get("DRS_API_KEY", "")
 POPPLER_PATH = r"C:\Program Files\poppler-26.02.0\Library\bin"
 TESS_CMD     = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 RATE         = 1.5
 
-logging.basicConfig(level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-    handlers=[logging.FileHandler("policies_fix.log", encoding="utf-8"),
-              logging.StreamHandler()])
 log = logging.getLogger(__name__)
 
 SESSION = requests.Session()
@@ -141,7 +137,16 @@ def fetch_and_extract(url: str, guid: str, filename: str) -> str:
         return ""
 
 
+def _setup_output():
+    """Inicializa saídas apenas na execução do downloader legado."""
+    logging.basicConfig(level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[logging.FileHandler("policies_fix.log", encoding="utf-8"),
+                  logging.StreamHandler()])
+
+
 def main():
+    _setup_output()
     # Carregar raw da API
     raw_docs = json.loads(RAW_JSON.read_text(encoding="utf-8"))
     raw_by_guid = {d["documentGuid"]: d for d in raw_docs}

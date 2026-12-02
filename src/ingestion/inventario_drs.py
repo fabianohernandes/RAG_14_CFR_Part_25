@@ -21,6 +21,7 @@ import re
 from pathlib import Path
 
 from src.ingestion.drs_client import DRSClient
+from src.ingestion.descartes_drs import FAR_DESCARTES_CONHECIDOS
 from utils.config import get_config
 
 
@@ -40,6 +41,7 @@ EXEMPTION_PART_25 = re.compile(r"^(Part\s*)?25([.\s(]|$)")
 CSV_FIELDS = (
     "tipo", "drs_part25", "local", "faltando", "sobrando", "escopo",
     "arquivo_local", "campo_local",
+    "descartes_conhecidos",
 )
 
 
@@ -252,9 +254,15 @@ def main(argv: list[str] | None = None) -> None:
                 total, remote_ids = read_drs(client, kind, args.ids)
             scope = "Part 25 (filtro local)" if kind == "EXEMPTION" else "Part 25"
             row = dict(zip(CSV_FIELDS, (
-                kind, total, count, None, None, scope, *LOCAL_SOURCES[kind],
+                kind, total, count, None, None, scope, *LOCAL_SOURCES[kind], None,
             )))
             if remote_ids is not None:
+                discarded = (remote_ids & FAR_DESCARTES_CONHECIDOS.keys()
+                             if kind == "FAR" else set())
+                row["descartes_conhecidos"] = len(discarded)
+                remote_ids = remote_ids - discarded
+                if discarded:
+                    print(f"FAR: {len(discarded)} descartes conhecidos; excluídos dos faltantes")
                 missing = sorted(remote_ids - local_ids)
                 extra = sorted(local_ids - remote_ids)
                 row.update(faltando=len(missing), sobrando=len(extra))
@@ -266,6 +274,10 @@ def main(argv: list[str] | None = None) -> None:
                     "normalizacao": "GUID em maiúsculas, sem sufixo de versão .NNNN",
                     "total_drs": total, "total_local": count,
                     "faltantes": missing, "sobrando": extra,
+                    "descartes_conhecidos": [
+                        {"doc_guid": guid, "motivo": FAR_DESCARTES_CONHECIDOS[guid]}
+                        for guid in sorted(discarded)
+                    ],
                 })
             rows.append(row)
     finally:
