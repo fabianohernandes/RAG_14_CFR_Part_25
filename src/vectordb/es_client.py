@@ -5,6 +5,9 @@ Teste de conexao:
 """
 from __future__ import annotations
 
+from getpass import GetPassWarning, getpass
+import warnings
+
 from elasticsearch import Elasticsearch
 
 from utils.config import get_config, require
@@ -13,9 +16,21 @@ from utils.config import get_config, require
 def get_client(cfg: dict | None = None) -> Elasticsearch:
     cfg = cfg or get_config()
     es = cfg["elasticsearch"]
+    user = (es.get("user") or "").strip()
+    while not user:
+        user = input("Usuário Elasticsearch: ").strip()
+    password = es.get("password") or ""
+    while not password:
+        # getpass não deve recorrer a entrada visível quando não há terminal.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", GetPassWarning)
+            try:
+                password = getpass("Senha Elasticsearch: ")
+            except GetPassWarning:
+                raise RuntimeError("Execute em um terminal com entrada de senha oculta.") from None
     kwargs = dict(
         hosts=[require(cfg, "elasticsearch.url")],
-        api_key=require(cfg, "elasticsearch.api_key"),
+        basic_auth=(user, password),
         verify_certs=es.get("verify_certs", True),
         request_timeout=es.get("request_timeout_s", 60),
     )

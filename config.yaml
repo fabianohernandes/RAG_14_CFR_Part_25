@@ -53,8 +53,9 @@ embeddings:
 
 # ---------------- Vector DB: Elasticsearch (lab-anac) ----------------
 elasticsearch:
-  url: ${ES_URL}
-  api_key: ${ES_API_KEY}
+  url: ${ES_URL:-https://es-dados-lab.anac.gov.br}
+  user: ${ES_USER}
+  password: ${ES_PASSWORD}
   ca_certs: ${ES_CA_CERTS:-}
   verify_certs: true
   request_timeout_s: 60

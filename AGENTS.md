@@ -13,7 +13,7 @@ Respostas curtas: código + 2-3 linhas de explicação. Sem ensaios.
 ## Regras obrigatórias
 1. **Teste com 1 item antes de escalar.** Todo script de lote tem `--limit N` / `--dry-run`.
 2. **Sem paths absolutos.** Use `from utils.config import get_config, ROOT`; paths vêm de `config.yaml` (`cfg["paths"][...]`, já absolutos).
-3. **Sem segredos no código.** Keys vêm de variáveis de ambiente (`DRS_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `ES_URL`, `ES_API_KEY`) via `config.yaml` (`${VAR}`).
+3. **Sem segredos no código.** Credenciais vêm de variáveis de ambiente (`DRS_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `ES_URL`, `ES_USER`, `ES_PASSWORD`) via `config.yaml` (`${VAR}`). Elasticsearch usa `basic_auth=(user, password)`; `ES_URL` é opcional (padrão `https://es-dados-lab.anac.gov.br`). Usuário/senha ausentes são pedidos no terminal (`input`/`getpass`, senha oculta), somente em memória, nunca gravados em arquivo ou log. Preservar `verify_certs`/`ca_certs` do config.
 4. **Rodar da raiz** como módulo: `python -m src.ingestion.xxx`.
 5. **Não alterar** `data/` manualmente, nem arquivos em `_temp/`, `.venv*/`.
 6. Não quebrar o que funciona: ao alterar um script existente, preserve formato de saída (nomes de arquivo, campos JSON).
