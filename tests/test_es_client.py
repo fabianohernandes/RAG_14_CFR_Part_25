@@ -98,15 +98,14 @@ def test_config_default_e_variaveis_sem_api_key(tmp_path, monkeypatch):
 
 def test_check_mostra_saida_sem_credenciais_e_sem_rede(mocks, monkeypatch, capsys):
     factory, _, _ = mocks
-    cfg = config(indices={"documents": "rag-part25-docs", "chunks": "rag-part25-chunks"})
+    cfg = config(index="pda_rag_part25")
     monkeypatch.setattr(es_client, "get_config", lambda: cfg)
     factory.return_value.info.return_value = {"cluster_name": "cluster-teste", "version": {"number": "8.15.3"}}
     factory.return_value.inference.get.return_value = {"endpoints": [{"inference_id": "endpoint-teste"}]}
-    factory.return_value.indices.exists.side_effect = [True, False]
+    factory.return_value.indices.exists.return_value = True
     es_client.check()
     assert capsys.readouterr().out == (
         "Cluster: cluster-teste | ES 8.15.3\n"
         "semantic_text suportado (>= 8.15): True\n"
         "Inference endpoints: ['endpoint-teste']\n"
-        "Indice rag-part25-docs: existe\n"
-        "Indice rag-part25-chunks: nao existe\n")
+        "Indice pda_rag_part25: existe\n")

@@ -48,8 +48,7 @@ chunking:
 # ---------------- Embeddings ----------------
 embeddings:
   provider: elasticsearch    # inference endpoint do proprio cluster (semantic_text, ES >= 8.15)
-  inference_id: ${ES_INFERENCE_ID:-.multilingual-e5-small-elasticsearch}
-  dims: 384
+  inference_id: .elser-2-elasticsearch
 
 # ---------------- Vector DB: Elasticsearch (lab-anac) ----------------
 elasticsearch:
@@ -59,10 +58,7 @@ elasticsearch:
   ca_certs: ${ES_CA_CERTS:-}
   verify_certs: true
   request_timeout_s: 60
-  index_prefix: rag-part25
-  indices:
-    documents: rag-part25-docs     # 1 doc DRS = 1 registro (metadados + texto)
-    chunks: rag-part25-chunks      # chunks + semantic_text
+  index: pda_rag_part25           # 1 documento ES = 1 chunk; corpus e consultas em ingles
   bulk_size: 200
 
 # ---------------- Retrieval ----------------

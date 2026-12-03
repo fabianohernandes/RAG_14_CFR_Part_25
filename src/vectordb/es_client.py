@@ -53,8 +53,8 @@ def check() -> None:
         print(f"Inference endpoints: {ids or 'nenhum'}")
     except Exception as exc:  # sem permissao ou versao antiga
         print(f"Inference endpoints: indisponivel ({type(exc).__name__})")
-    for name in cfg["elasticsearch"]["indices"].values():
-        print(f"Indice {name}: {'existe' if client.indices.exists(index=name) else 'nao existe'}")
+    name = cfg["elasticsearch"]["index"]
+    print(f"Indice {name}: {'existe' if client.indices.exists(index=name) else 'nao existe'}")
 
 
 if __name__ == "__main__":
