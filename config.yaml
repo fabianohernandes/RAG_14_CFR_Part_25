@@ -8,6 +8,7 @@ project:
 
 paths:                       # relativos a raiz do repo
   corpus_dir: data/part25    # corpus Camada 1 (~4.350 docs)
+  car_dir: data/car
   processed_dir: data/processed
   articles_dir: output/artigos
   templates_dir: src/llm/templates
@@ -40,15 +41,16 @@ ocr:
 
 # ---------------- Chunking ----------------
 chunking:
-  strategy: section          # section = respeita paragrafos (a)(1)(i) da regra; fallback: tokens
-  max_tokens: 800
-  overlap_tokens: 100
-  min_tokens: 50
+  strategy: structure
+  max_words: 300
+  max_estimated_tokens: 450
+  fallback_chars: 2500
+  overlap_tokens: 0
 
 # ---------------- Embeddings ----------------
 embeddings:
   provider: elasticsearch    # inference endpoint do proprio cluster (semantic_text, ES >= 8.15)
-  inference_id: .elser-2-elasticsearch
+  inference_id: pda-elser
 
 # ---------------- Vector DB: Elasticsearch (lab-anac) ----------------
 elasticsearch:
@@ -58,7 +60,8 @@ elasticsearch:
   ca_certs: ${ES_CA_CERTS:-}
   verify_certs: true
   request_timeout_s: 60
-  index: pda_rag_part25           # 1 documento ES = 1 chunk; corpus e consultas em ingles
+  index: pda_rag_part25           # 1 documento ES = 1 registro canonico
+  relations_index: pda_rag_part25_relations
   bulk_size: 200
 
 # ---------------- Retrieval ----------------

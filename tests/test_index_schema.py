@@ -24,26 +24,31 @@ def test_mapping_campos_ingles_tipos_analisadores_e_elser(env):
     _, _, factory = env
     mapping = schema.build_mapping()
     properties = mapping["properties"]
-    assert set(properties) == {"chunk_id", "doc_type", "doc_guid", "doc_number", "title", "status", "part",
+    assert set(properties) == {"doc_type", "doc_guid", "doc_number", "title", "status", "part",
                                "section_refs", "amendment", "publication_date", "effective_date", "docket",
                                "fr_document_number", "applicant", "aircraft_models", "related_fr_documents",
-                               "has_corrections", "correction_supersedes_rule", "source_url", "chunk_index", "text", "text_semantic"}
+                               "has_corrections", "correction_supersedes_rule", "source_url", "section", "source",
+                               "doc_subtype", "source_record_id", "is_current", "has_text", "passages", "semantic_content",
+                               "full_text", "content_hash", "source_format", "structure_fallback"}
     assert "dates" not in properties
     assert all(re.fullmatch(r"[a-z][a-z_]*", field) for field in properties)
     assert mapping["dynamic"] == "strict" and mapping["_meta"]["language"] == "en"
-    assert mapping["_meta"]["doc_types"] == ["FAR", "NPRM", "SC", "ELOS", "EXEMPTION", "AC", "AIR_POLICY"]
-    for field in ("chunk_id", "doc_type", "doc_guid", "doc_number", "status", "part", "section_refs", "amendment",
+    assert mapping["_meta"]["document_unit"] == "canonical_record"
+    assert mapping["_meta"]["doc_types"] == ["FAR", "CAR_4B", "NPRM", "SC", "ELOS", "EXEMPTION", "AC", "AIR_POLICY"]
+    for field in ("doc_type", "doc_guid", "doc_number", "status", "part", "section_refs", "amendment",
                   "docket", "fr_document_number", "applicant", "aircraft_models", "related_fr_documents"):
         assert properties[field] == {"type": "keyword"}
     assert properties["title"] == {"type": "text", "analyzer": "english", "fields": {"keyword": {"type": "keyword"}}}
-    assert properties["text"] == {"type": "text", "analyzer": "english"}
+    assert properties["full_text"] == {"type": "text", "analyzer": "english"}
     for field in ("publication_date", "effective_date"):
         assert properties[field] == {"type": "date", "format": "strict_date_optional_time||epoch_millis"}
     for field in ("has_corrections", "correction_supersedes_rule"):
         assert properties[field] == {"type": "boolean"}
-    assert properties["chunk_index"] == {"type": "integer"}
     assert properties["source_url"] == {"type": "keyword", "index": False}
-    assert properties["text_semantic"] == {"type": "semantic_text", "inference_id": ".elser-2-elasticsearch"}
+    assert properties["semantic_content"] == {"type": "semantic_text", "inference_id": ".elser-2-elasticsearch",
+                                              "chunking_settings": {"strategy":"none"}}
+    assert properties["passages"] == {"type":"nested","properties":{
+        "position":{"type":"keyword"},"kind":{"type":"keyword"},"text":{"type":"text","analyzer":"english"}}}
     factory.assert_not_called()
 
 
@@ -51,10 +56,10 @@ def test_mapping_usa_endpoint_do_config_e_resultados_independentes(env):
     cfg, _, _ = env
     cfg["embeddings"]["inference_id"] = "endpoint-configurado"
     first = schema.build_mapping()
-    first["properties"]["text"]["analyzer"] = "simple"
+    first["properties"]["full_text"]["analyzer"] = "simple"
     second = schema.build_mapping()
-    assert second["properties"]["text"]["analyzer"] == "english"
-    assert second["properties"]["text_semantic"]["inference_id"] == "endpoint-configurado"
+    assert second["properties"]["full_text"]["analyzer"] == "english"
+    assert second["properties"]["semantic_content"]["inference_id"] == "endpoint-configurado"
 
 
 def test_dry_run_imprime_json_sem_cliente_credenciais_ou_rede(env, capsys):

@@ -1,4 +1,4 @@
-"""Mapping do índice único: 1 documento ES = 1 chunk em inglês.
+"""Mappings de documentos canônicos e relações; texto e consultas em inglês.
 
 python -m src.vectordb.index_schema          # dry-run, sem conexão
 python -m src.vectordb.index_schema --apply  # cria somente se não existir
@@ -19,16 +19,15 @@ from src.vectordb.es_client import get_client
 from utils.config import get_config, require
 
 
-DOC_TYPES = ("FAR", "NPRM", "SC", "ELOS", "EXEMPTION", "AC", "AIR_POLICY")
+DOC_TYPES = ("FAR", "CAR_4B", "NPRM", "SC", "ELOS", "EXEMPTION", "AC", "AIR_POLICY")
 
 
 def build_mapping(cfg: dict | None = None) -> dict:
     cfg = get_config() if cfg is None else cfg
     return {
         "dynamic": "strict",
-        "_meta": {"document_unit": "chunk", "language": "en", "doc_types": list(DOC_TYPES)},
+        "_meta": {"document_unit": "canonical_record", "language": "en", "doc_types": list(DOC_TYPES)},
         "properties": {
-            "chunk_id": {"type": "keyword"},
             "doc_type": {"type": "keyword"},
             "doc_guid": {"type": "keyword"},
             "doc_number": {"type": "keyword"},
@@ -37,6 +36,12 @@ def build_mapping(cfg: dict | None = None) -> dict:
             "part": {"type": "keyword"},
             "section_refs": {"type": "keyword"},
             "amendment": {"type": "keyword"},
+            "section": {"type": "keyword"},
+            "doc_subtype": {"type": "keyword"},
+            "source_record_id": {"type": "keyword"},
+            "source": {"type": "keyword"},
+            "is_current": {"type": "boolean"},
+            "has_text": {"type": "boolean"},
             "publication_date": {"type": "date", "format": "strict_date_optional_time||epoch_millis"},
             "effective_date": {"type": "date", "format": "strict_date_optional_time||epoch_millis"},
             "docket": {"type": "keyword"},
@@ -47,11 +52,22 @@ def build_mapping(cfg: dict | None = None) -> dict:
             "has_corrections": {"type": "boolean"},
             "correction_supersedes_rule": {"type": "boolean"},
             "source_url": {"type": "keyword", "index": False},
-            "chunk_index": {"type": "integer"},
-            "text": {"type": "text", "analyzer": "english"},
-            "text_semantic": {"type": "semantic_text", "inference_id": require(cfg, "embeddings.inference_id")},
+            "passages": {"type": "nested", "properties": {
+                "position": {"type": "keyword"}, "kind": {"type": "keyword"},
+                "text": {"type": "text", "analyzer": "english"}}},
+            "semantic_content": {"type": "semantic_text", "inference_id": require(cfg, "embeddings.inference_id"),
+                                 "chunking_settings": {"strategy": "none"}},
+            "full_text": {"type": "text", "analyzer": "english"},
+            "content_hash": {"type": "keyword"},
+            "source_format": {"type": "keyword"},
+            "structure_fallback": {"type": "boolean"},
         },
     }
+
+
+def build_relations_mapping() -> dict:
+    return {"dynamic": "strict", "properties": {name: {"type": "keyword"} for name in (
+        "relation_id", "relation_type", "source_id", "source_type", "target_id", "target_type", "evidence", "source_file")}}
 
 
 def create_index(dry_run: bool = True, cfg: dict | None = None) -> dict:

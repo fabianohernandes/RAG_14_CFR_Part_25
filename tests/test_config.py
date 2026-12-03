@@ -16,7 +16,7 @@ def test_expansao_env(monkeypatch, tmp_path):
     monkeypatch.delenv("ES_INFERENCE_ID", raising=False)
     cfg = load_config(env_file=tmp_path / "inexistente.env")
     assert cfg["drs"]["api_key"] == "abc123"
-    assert cfg["embeddings"]["inference_id"] == ".elser-2-elasticsearch"
+    assert cfg["embeddings"]["inference_id"] == "pda-elser"
     assert cfg["elasticsearch"]["index"] == "pda_rag_part25"
     assert "indices" not in cfg["elasticsearch"]
 
