@@ -36,9 +36,16 @@ TYPES = {
     "NPRM": ("nprm.jsonl", "regulatory_text", "notice_number"),
 }
 NEW_FIELDS = {"full_text", "full_text_source", "full_text_chars", "has_text", "fr_document_number",
-              "fr_related_documents"}
+              "fr_related_documents", "full_text_corrections", "correction_supersedes_rule",
+              "docket_fr", "docket_divergence"}
 MIN_CHARS = 500
 FR_API = "https://www.federalregister.gov/api/v1/documents"
+SC_FR_OVERRIDES = {"25-607-SC": "2016-01581", "25-770-SC": "2020-13760"}
+DIVERGENT_SC_DOCKETS = {"25-602-SC", "25-677-SC", "25-702-SC"}
+
+
+def fr_urls(value: str) -> list[str]:
+    return re.findall(r"https?://[^\s<>]+", value.replace("\\n", " ").replace("\\r", " "))
 
 
 def check_fr_url(url: str, https_only: bool = False) -> None:
@@ -64,7 +71,7 @@ def fr_number_from_url(url: str) -> str:
 
 def source_references(kind: str, row: dict) -> list[tuple[str, str]]:
     value = row[TYPES[kind][1]]
-    urls = re.findall(r"https?://[^\s<>]+", value)
+    urls = fr_urls(value)
     if not urls or (kind == "SC" and len(urls) != 1) or len(urls) > 2:
         raise ValueError("Múltiplos links de SC/correção ou origem ambígua; requer revisão")
     references = [(fr_number_from_url(url), url) for url in urls]
@@ -316,6 +323,39 @@ def get_full_text(client: FederalRegisterClient, kind: str, row: dict,
 
 
 def valid_source_fields(row: dict, kind: str) -> bool:
+    if kind == "SC":
+        sc, primary = row.get("sc_number"), row.get("fr_document_number")
+        if "docket_divergence" in row or "docket_fr" in row:
+            if (sc not in DIVERGENT_SC_DOCKETS or row.get("docket_divergence") is not True
+                    or not isinstance(row.get("docket_fr"), str)
+                    or not re.fullmatch(r"FAA-\d{4}-\d+", row["docket_fr"])
+                    or docket_id(row) == row["docket_fr"]):
+                return False
+        if "correction_supersedes_rule" in row and not (
+                sc == "25-611-SC" and row["correction_supersedes_rule"] is True
+                and row.get("full_text_corrections")):
+            return False
+        if "full_text_corrections" in row:
+            numbers = [fr_number_from_url(url) for url in fr_urls(row["rule_text"])]
+            corrections = row["full_text_corrections"]
+            if (len(numbers) != 2 or len(set(numbers)) != 2 or primary not in numbers
+                    or not isinstance(corrections, list) or len(corrections) != 1
+                    or row.get("fr_related_documents")):
+                return False
+            for correction in corrections:
+                if (not isinstance(correction, dict)
+                        or set(correction) != {"fr_document_number", "publication_date", "text"}
+                        or correction["fr_document_number"] != next(n for n in numbers if n != primary)
+                        or not isinstance(correction["text"], str) or len(correction["text"]) < MIN_CHARS
+                        or not contains_identifier(correction["text"], correction["fr_document_number"])):
+                    return False
+                try:
+                    datetime.strptime(correction["publication_date"], "%Y-%m-%d")
+                except (TypeError, ValueError):
+                    return False
+            return sc != "25-611-SC" or row.get("correction_supersedes_rule") is True
+        if sc in SC_FR_OVERRIDES:
+            return primary == SC_FR_OVERRIDES[sc] and not row.get("fr_related_documents")
     references = source_references(kind, row)
     primary = row.get("fr_document_number")
     if primary not in {number for number, _ in references}:
@@ -508,7 +548,7 @@ def select_false_negatives(cfg: dict, kinds: list[str], limit: int | None) -> li
     return selected
 
 
-def export_manual_review(cfg: dict, backup_dir: Path) -> str:
+def export_manual_review(cfg: dict, backup_dir: Path, *, refresh_reasons: bool = True) -> str:
     processed, corpus = cfg["paths"]["processed_dir"], cfg["paths"]["corpus_dir"]
     path = processed / "revisao_manual.json"
     before = path.read_bytes()
@@ -518,7 +558,7 @@ def export_manual_review(cfg: dict, backup_dir: Path) -> str:
     updated = []
     for item in queue:
         evidence = diagnostics.get((item.get("tipo"), item.get("guid")))
-        if evidence and evidence["avaliacao"] != "provável falso negativo":
+        if refresh_reasons and evidence and evidence["avaliacao"] != "provável falso negativo":
             reason = evidence["padrao"] + ": " + evidence["evidencia"]
             if evidence["padrao"] in ("Docket numérico divergente", "Link aponta para outra SC"):
                 reason += f"; local={evidence['valor_local']}; FR={evidence['valor_fr']}"
@@ -543,7 +583,7 @@ def export_manual_review(cfg: dict, backup_dir: Path) -> str:
         source = local.get(TYPES[kind][1], "") if kind in TYPES else ""
         csv_rows.append({"tipo": kind, "numero": item.get("numero"), "motivo": item.get("motivo"),
                          "link_drs": item.get("url_drs"),
-                         "links_fr": " | ".join(re.findall(r"https?://[^\s<>]+", source))})
+                         "links_fr": " | ".join(fr_urls(source))})
     content = io.StringIO(newline="")
     writer = csv.DictWriter(content, fieldnames=["tipo", "numero", "motivo", "link_drs", "links_fr"])
     writer.writeheader()
