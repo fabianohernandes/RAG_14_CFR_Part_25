@@ -6,11 +6,84 @@ from collections import defaultdict
 import hashlib
 import json
 import re
+from difflib import SequenceMatcher
 
-from src.vectordb.corpus_documents import date_value, read_jsonl
+from src.vectordb.corpus_documents import SECTION_REF, date_value, read_jsonl, strings
 
 
-RELATION_TYPES=('derived_from','proposed_by','supersedes','references_section','corrects')
+RELATION_TYPES=('derived_from','proposed_by','supersedes','references_section','references_document','corrects')
+
+SC_REFERENCE = re.compile(r'(?<![A-Za-z0-9.])25\.(\d+)-SC\b', re.I)
+SC_NUMBER = re.compile(r'(?<![A-Za-z0-9])25\s*[-–]\s*(?:\d+\s*[-–]\s*){1,3}SC\b', re.I)
+MANUAL_CORRESPONDENCE = {
+    '4b.182': ('25.239', 'revisao_herda_v2.xlsx Revisão!G9:J9'),
+}
+POLICY_REVIEW_EXCLUSIONS = frozenset(('4b.171-1', '4b.171-2', '4b.171-3', '4b.362-7'))
+POLICY_EXCLUSION_REASON = 'policy — sem herda_de por regra do build_relacoes.py'
+
+
+def policy_review_exclusions(records):
+    return [{'id': r['_id'], 'section': r['_source']['source_record_id'],
+             'reason': POLICY_EXCLUSION_REASON, 'source_file': 'build_relacoes.py'}
+            for r in records if r['_source']['doc_type'] == 'CAR_4B'
+            and r['_source'].get('doc_subtype') == 'policy'
+            and r['_source']['source_record_id'] in POLICY_REVIEW_EXCLUSIONS]
+
+
+def reference_texts(raw):
+    return [text for key, value in raw.items() if key.startswith(('ref_', 'cfr_'))
+            for text in strings(value)]
+
+
+def relation_references(item):
+    """Normalize only graph references; canonical/ES document fields stay unchanged."""
+    texts = reference_texts(item['record'])
+    if not texts:
+        return set(item['_source']['section_refs']), set()
+    sections, documents = set(), set()
+    for text in texts:
+        documents.update('25-' + m.group(1) + '-SC' for m in SC_REFERENCE.finditer(text))
+        text = SC_REFERENCE.sub(' ', text)
+        text = re.sub(r'(?<![A-Za-z0-9.])(25\.\d+);(\d)(?![\d.])', r'\1\2', text)
+        sections.update(SECTION_REF.findall(text))
+    return sections, documents
+
+
+def is_correction(item):
+    return bool(re.search(r'\bcorrection\b', str(item['record'].get('action') or '')
+                          + ' ' + item['_source']['title'], re.I))
+
+
+def correction_targets(item, records):
+    """Old SC number plus docket/title prevents collisions between reused numbers."""
+    doc = item['_source']
+    text = ' '.join(str(item['record'].get(k) or '') for k in
+                    ('full_text', 'rule_text', 'supplementary', 'summary'))
+    numbers = {doc['doc_number']}
+    numbers.update(re.sub(r'\s+', '', m.group()).replace('–', '-').upper()
+                   for m in SC_NUMBER.finditer(text))
+    def docket(value):
+        value = re.sub(r'^\s*Docket\s+No\.?\s*', '', str(value or ''), flags=re.I)
+        return re.sub(r'[^A-Z0-9]', '', value.upper())
+    def title(value):
+        value = str(value or '').replace('\\n', ' ')
+        value = re.sub(r'\bcorrection\b', '', value, flags=re.I)
+        return ' '.join(re.findall(r'[a-z0-9]+', value.lower()))
+    result = []
+    for candidate in records:
+        target = candidate['_source']
+        if (target['doc_type'] != 'SC' or candidate['_id'] == item['_id']
+                or target['doc_number'] not in numbers or is_correction(candidate)):
+            continue
+        local_docket, target_docket = docket(doc.get('docket')), docket(target.get('docket'))
+        if local_docket and target_docket and local_docket != target_docket:
+            continue
+        local_title, target_title = title(doc['title']), title(target['title'])
+        if not local_title or not target_title:
+            continue
+        if SequenceMatcher(None, local_title, target_title).ratio() >= .85:
+            result.append(candidate)
+    return result
 
 
 def build_relations(records,cfg):
@@ -53,6 +126,15 @@ def build_relations(records,cfg):
         source=resolve_source('FAR',relation.get('origem_id'))
         target_type='CAR_4B' if old=='herda_de' else 'NPRM'
         candidates=by_source.get((target_type,str(relation.get('destino_id'))),[])
+        # Historical graph rows keep destino_id=null for formerly absent NPRMs.
+        # Resolve a newly captured notice only with the FAR docket as confirmation.
+        if target_type == 'NPRM' and not relation.get('destino_id') and source is not None:
+            notice = relation.get('destino_notice')
+            docket = str(source['record'].get('final_rule_docket') or '').strip()
+            if notice and docket:
+                candidates = [r for r in records if r['_source']['doc_type'] == 'NPRM'
+                              and r['_source']['doc_number'] == notice
+                              and str(r['record'].get('docket') or '').strip() == docket]
         if old=='herda_de':
             candidates=[r for r in candidates if r['_source']['doc_subtype']=='regulation'
                         and (not relation.get('destino_titulo') or r['_source']['title']==relation['destino_titulo'])]
@@ -69,10 +151,13 @@ def build_relations(records,cfg):
 
     map_path=cfg['paths']['car_dir']/'mapa_canonico_4b_para_25.json'
     correspondence=json.loads(map_path.read_text(encoding='utf-8-sig')) if map_path.exists() else {}
+    excluded_policies = {r['id'] for r in policy_review_exclusions(records)}
     for item in records:
         doc=item['_source']
         if doc['doc_type']!='CAR_4B':continue
-        section=correspondence.get(doc['source_record_id'])
+        if item['_id'] in excluded_policies:continue
+        override = MANUAL_CORRESPONDENCE.get(doc['source_record_id']) if doc.get('doc_subtype') == 'regulation' else None
+        section=override[0] if override else correspondence.get(doc['source_record_id'])
         if section=='NOT_A_RULE':continue
         candidates=far_sections.get(section,[])
         initial=[r for r in candidates if r['record'].get('is_initial')]
@@ -84,7 +169,9 @@ def build_relations(records,cfg):
         if source is None:
             missing('derived_from','','FAR',item['_id'],'CAR_4B',
                     'correspondence_missing' if section is None else f'far_section_missing_or_ambiguous:{section}',map_path.name)
-        else:edge('derived_from',source['_id'],item['_id'],'manual' if doc['section']=='4b.270' else 'official',map_path.name)
+        else:edge('derived_from',source['_id'],item['_id'],
+                  'manual' if override or doc['section']=='4b.270' else 'official',
+                  override[1] if override else map_path.name)
 
     for section,versions in far_sections.items():
         dated=sorted((r for r in versions if r['_source'].get('effective_date')),
@@ -103,8 +190,19 @@ def build_relations(records,cfg):
         raw=item['record']
         date=next((date_value(raw.get(k)) for k in ('issue_date','publish_date','effective_date','petition_date')
                    if date_value(raw.get(k))),None)
-        for section in doc['section_refs']:
+        sections, document_numbers = relation_references(item)
+        for number in sorted(document_numbers):
+            targets = [r for r in records if r['_source']['doc_type'] == 'SC'
+                       and r['_source']['doc_number'] == number]
+            if len(targets) == 1:
+                edge('references_document', item['_id'], targets[0]['_id'], 'derived', item['source_file'])
+            else:
+                missing('references_document', item['_id'], kind, number, 'SC',
+                        'document_missing_or_ambiguous', item['source_file'])
+        for section in sorted(sections):
             versions=far_sections.get(section,[])
+            if not versions and re.fullmatch(r'[A-Z]25(?:\.\d+)+', section):
+                versions=far_sections.get(section.split('.')[0],[])
             eligible=[r for r in versions if date and r['_source'].get('effective_date')
                       and r['_source']['effective_date']<=date]
             if eligible:
@@ -130,9 +228,8 @@ def build_relations(records,cfg):
         doc=item['_source']
         if doc['doc_type']!='SC' or item['_id'] in corrects_seen:continue
         if item['record'].get('full_text_corrections'):continue
-        if not re.search(r'\bcorrection\b',str(item['record'].get('action') or '')+' '+doc['title'],re.I):continue
-        targets=[r for r in records if r['_source']['doc_type']=='SC' and r['_id']!=item['_id']
-                 and r['_source']['doc_number']==doc['doc_number'] and not r['_source']['title'].upper().startswith('CORRECTION:')]
+        if not is_correction(item):continue
+        targets=correction_targets(item,records)
         if len(targets)==1:edge('corrects',item['_id'],targets[0]['_id'],'official',item['source_file'])
         else:missing('corrects',item['_id'],'SC',doc['doc_number'],'SC','original_sc_missing_or_ambiguous',item['source_file'])
     result=sorted(edges.values(),key=lambda r:(r['relation_type'],r['source_id'],r['target_id']))
