@@ -25,6 +25,10 @@ REVIEW_FIELDS = ('origem', 'referencia_bruta', 'causa', 'link_drs',
                  'sugestao_automatica', 'fonte_sugestao', 'link_drs_fr')
 
 
+def far_car_unresolved(row):
+    return row['relation_type']=='derived_from' or (row['relation_type']=='supersedes' and row['source_type']=='FAR')
+
+
 def write_csv(path, fields, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8-sig', newline='') as stream:
@@ -49,6 +53,8 @@ def review_rows(records, unresolved, cfg):
     for missing in unresolved:
         if missing['reason'] == 'correction_is_embedded_without_document_id':
             continue
+        if missing['relation_type'] == 'supersedes' and missing['source_type'] == 'AC':
+            continue
         if missing['relation_type'] == 'derived_from' and missing['target_reference'] in excluded:
             continue
         item = by_id.get(missing['source_id'])
@@ -58,6 +64,8 @@ def review_rows(records, unresolved, cfg):
             reference = mapping.get(item['_source']['source_record_id'], '') if item else ''
             reason = ('Correspondência CAR→FAR não cadastrada' if not reference else
                       f'Mapa CAR→FAR aponta para seção ausente/ambígua: {reference}')
+            if missing['reason'].startswith('capture_required:'):
+                reason = f'Seção indicada no mapa canônico: {reference}; localizar/capturar somente após OK'
             if not reference:
                 reference = '<sem correspondência>'
         elif missing['relation_type'] == 'proposed_by' and item:
@@ -181,9 +189,9 @@ def run(cfg, *, apply=False, limit=None, client=None):
             if report['cluster'] != report['relations']:
                 raise ValueError('Cluster relation counts differ from prepared graph')
             write_csv(cfg['paths']['processed_dir'] / 'relations_unresolved_far_car.csv', UNRESOLVED_FIELDS,
-                      [r for r in unresolved if r['relation_type'] in ('derived_from', 'supersedes')])
+                      [r for r in unresolved if far_car_unresolved(r)])
             write_csv(cfg['paths']['processed_dir'] / 'relations_unresolved_remaining.csv', UNRESOLVED_FIELDS,
-                      [r for r in unresolved if r['relation_type'] not in ('derived_from', 'supersedes')])
+                      [r for r in unresolved if not far_car_unresolved(r)])
             write_csv(cfg['paths']['processed_dir'] / 'revisao_manual_relacoes.csv', REVIEW_FIELDS,
                       review_rows(records, unresolved, cfg))
         stats['finished_at'] = now()

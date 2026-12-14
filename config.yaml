@@ -10,9 +10,19 @@ paths:                       # relativos a raiz do repo
   corpus_dir: data/part25    # corpus Camada 1 (~4.350 docs)
   car_dir: data/car
   processed_dir: data/processed
+  reviews_dir: docs/xlsx
   articles_dir: output/artigos
   templates_dir: src/llm/templates
   logs_dir: logs
+
+corpus_exclusions:
+  EXEMPTION:
+    - FAA0000000000000000000000000EX38
+    - FAA0000000000000000000000000EX67
+    - FAA000000000000000000000000EX108
+    - FAA000000000000000000000000EX138
+    - FAA000000000000000000000000EX160
+    - FAA000000000000000000000000EX165
 
 # ---------------- Ingestao: DRS/FAA ----------------
 drs:

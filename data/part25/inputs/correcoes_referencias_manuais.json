@@ -1,0 +1,597 @@
+{
+  "version": 1,
+  "workbook_sha256": "22a772ac3686206ed31c0492dea728ad10249f94c4e2080a0b9d96839af85d46",
+  "correcoes": [
+    {
+      "origem": "EXEMPTION 38 [FAA0000000000000000000000000EX38.0001]",
+      "source_id": "FAA0000000000000000000000000EX38.0001",
+      "referencia_bruta": "25.80",
+      "alvo_corrigido": [],
+      "motivo": "aqui é o antigo CAR 25 de paraquedas, nada relacionado a aeronave transporte (CAR 4 ou 14CFR Part 25) . Descartar.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E2",
+      "acao": "exclude_document",
+      "item": 3
+    },
+    {
+      "origem": "EXEMPTION 67 [FAA0000000000000000000000000EX67.0001]",
+      "source_id": "FAA0000000000000000000000000EX67.0001",
+      "referencia_bruta": "25.80",
+      "alvo_corrigido": [],
+      "motivo": "aqui é o antigo CAR 25 de paraquedas, nada relacionado a aeronave transporte (CAR 4 ou 14CFR Part 25) . Descartar.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E3",
+      "acao": "exclude_document",
+      "item": 3
+    },
+    {
+      "origem": "EXEMPTION 108 [FAA000000000000000000000000EX108.0001]",
+      "source_id": "FAA000000000000000000000000EX108.0001",
+      "referencia_bruta": "25.80",
+      "alvo_corrigido": [],
+      "motivo": "aqui é o antigo CAR 25 de paraquedas, nada relacionado a aeronave transporte (CAR 4 ou 14CFR Part 25) . Descartar.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E4",
+      "acao": "exclude_document",
+      "item": 3
+    },
+    {
+      "origem": "EXEMPTION 138 [FAA000000000000000000000000EX138.0001]",
+      "source_id": "FAA000000000000000000000000EX138.0001",
+      "referencia_bruta": "25.80",
+      "alvo_corrigido": [],
+      "motivo": "aqui é o antigo CAR 25 de paraquedas, nada relacionado a aeronave transporte (CAR 4 ou 14CFR Part 25) . Descartar.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E5",
+      "acao": "exclude_document",
+      "item": 3
+    },
+    {
+      "origem": "EXEMPTION 160 [FAA000000000000000000000000EX160.0001]",
+      "source_id": "FAA000000000000000000000000EX160.0001",
+      "referencia_bruta": "25.80",
+      "alvo_corrigido": [],
+      "motivo": "aqui é o antigo CAR 25 de paraquedas, nada relacionado a aeronave transporte (CAR 4 ou 14CFR Part 25) . Descartar.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E6",
+      "acao": "exclude_document",
+      "item": 3
+    },
+    {
+      "origem": "EXEMPTION 165 [FAA000000000000000000000000EX165.0001]",
+      "source_id": "FAA000000000000000000000000EX165.0001",
+      "referencia_bruta": "25.80",
+      "alvo_corrigido": [],
+      "motivo": "aqui é o antigo CAR 25 de paraquedas, nada relacionado a aeronave transporte (CAR 4 ou 14CFR Part 25) . Descartar.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E7",
+      "acao": "exclude_document",
+      "item": 3
+    },
+    {
+      "origem": "CAR_4B 4b.156 [CAR_4B:4b.156:1]",
+      "source_id": "CAR_4B:4b.156:1",
+      "referencia_bruta": "25.187",
+      "alvo_corrigido": [],
+      "motivo": "25.187 não existe; sem derived_from por decisão de Fabiano.",
+      "fonte": "Decisão manual de Fabiano",
+      "acao": "closed_without_edge",
+      "item": 6,
+      "fonte_mapa": "data/car/mapa_canonico_4b_para_25.json",
+      "historico": [
+        {
+          "acao": "canonical_map",
+          "status": null,
+          "alvo_corrigido": [
+            {
+              "doc_type": "FAR",
+              "section": "25.187"
+            }
+          ],
+          "motivo": "verificar mapa \"C:\\DEV\\RAG_14_CFR_Part_25\\data\\car\\mapa_canonico_4b_para_25.json\"",
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E8"
+        }
+      ],
+      "status": "fechado sem aresta",
+      "manual_override": true
+    },
+    {
+      "origem": "CAR_4B 4b.171 [CAR_4B:4b.171:1]",
+      "source_id": "CAR_4B:4b.171:1",
+      "referencia_bruta": "25.238",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.233"
+        }
+      ],
+      "motivo": "corrigido pelo fac-símile FR64-13261 de 24/12/1964; transcrição HTML errada",
+      "fonte": "data/car/mapa_canonico_4b_para_25.json",
+      "acao": "canonical_map",
+      "item": 6,
+      "fonte_mapa": "data/car/mapa_canonico_4b_para_25.json",
+      "historico": [
+        {
+          "acao": "canonical_map",
+          "alvo_corrigido": [
+            {
+              "doc_type": "FAR",
+              "section": "25.238"
+            }
+          ],
+          "motivo": "verificar mapa \"C:\\DEV\\RAG_14_CFR_Part_25\\data\\car\\mapa_canonico_4b_para_25.json\"",
+          "nota": null,
+          "valor_anterior": null,
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E9",
+          "fonte_mapa": "data/car/mapa_canonico_4b_para_25.json"
+        }
+      ],
+      "nota": "corrigido pelo fac-símile FR64-13261 de 24/12/1964; transcrição HTML errada",
+      "valor_anterior": "25.238",
+      "manual_override": true
+    },
+    {
+      "origem": "CAR_4B 4b.742 [CAR_4B:4b.742:1]",
+      "source_id": "CAR_4B:4b.742:1",
+      "referencia_bruta": "25.1586",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.1585"
+        }
+      ],
+      "motivo": "corrigido pelo fac-símile FR64-13261 de 24/12/1964; transcrição HTML errada",
+      "fonte": "data/car/mapa_canonico_4b_para_25.json",
+      "acao": "canonical_map",
+      "item": 6,
+      "fonte_mapa": "data/car/mapa_canonico_4b_para_25.json",
+      "historico": [
+        {
+          "acao": "canonical_map",
+          "alvo_corrigido": [
+            {
+              "doc_type": "FAR",
+              "section": "25.1586"
+            }
+          ],
+          "motivo": "verificar mapa \"C:\\DEV\\RAG_14_CFR_Part_25\\data\\car\\mapa_canonico_4b_para_25.json\"",
+          "nota": null,
+          "valor_anterior": null,
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E10",
+          "fonte_mapa": "data/car/mapa_canonico_4b_para_25.json"
+        }
+      ],
+      "nota": "corrigido pelo fac-símile FR64-13261 de 24/12/1964; transcrição HTML errada",
+      "valor_anterior": "25.1586",
+      "manual_override": true
+    },
+    {
+      "origem": "FAR 25.1415 [EAD61BDEA7D397BA85256673004E1559]",
+      "source_id": "EAD61BDEA7D397BA85256673004E1559",
+      "referencia_bruta": "68-4",
+      "alvo_corrigido": [
+        {
+          "doc_type": "NPRM",
+          "notice": "71-7",
+          "docket": "10915"
+        }
+      ],
+      "motivo": "a alteração envolveu tb modificações em requisitos de operações (parts 91 e 135) por isso tem 3 NPRM associadas, mas a especifica relacionada ao Part 25 é a 71-7.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E11",
+      "acao": "replace_nprm",
+      "item": 4
+    },
+    {
+      "origem": "ELOS ST7065LA-T-P-2 [7B1CDCF6DF94689186256F12006F82F8.0001]",
+      "source_id": "7B1CDCF6DF94689186256F12006F82F8.0001",
+      "referencia_bruta": "Sec. 25.9333(a)",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.933"
+        }
+      ],
+      "motivo": "typo, correto é § 25.933(a)",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E12",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 10213 [FAA0000000000000000000000EX10213.0001]",
+      "source_id": "FAA0000000000000000000000EX10213.0001",
+      "referencia_bruta": "Part 25.902((c))",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.901"
+        }
+      ],
+      "motivo": "typo, correto é § 25.901(c)",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E13",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 10213A [FAA000000000000000000000EX10213A.0001]",
+      "source_id": "FAA000000000000000000000EX10213A.0001",
+      "referencia_bruta": "Part 25.902((c))",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.901"
+        }
+      ],
+      "motivo": "typo, correto é § 25.901(c)",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E14",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 10849 [FAA0000000000000000000000EX10849.0001]",
+      "source_id": "FAA0000000000000000000000EX10849.0001",
+      "referencia_bruta": "Part 25.517(e)(1)",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.571"
+        }
+      ],
+      "motivo": "typo, correto é § 25.571(e)(1)",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E15",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 10849A [FAA000000000000000000000EX10849A.0001]",
+      "source_id": "FAA000000000000000000000EX10849A.0001",
+      "referencia_bruta": "Part 25.517(e)(1)",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.571"
+        }
+      ],
+      "motivo": "typo, correto é § 25.571(e)(1)",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E16",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 22020 [FAA0000000000000000000000EX22020.0001]",
+      "source_id": "FAA0000000000000000000000EX22020.0001",
+      "referencia_bruta": "25.761(a)",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.791"
+        }
+      ],
+      "motivo": "typo, correto é § 25.791(a)",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E17",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 8599 [FAA00000000000000000000000EX8599.0001]",
+      "source_id": "FAA00000000000000000000000EX8599.0001",
+      "referencia_bruta": "Part 25.526",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.562"
+        }
+      ],
+      "motivo": "typo, correto é § 25.562",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E18",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 8600 [FAA00000000000000000000000EX8600.0001]",
+      "source_id": "FAA00000000000000000000000EX8600.0001",
+      "referencia_bruta": "Part 25.526",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.562"
+        }
+      ],
+      "motivo": "typo, correto é § 25.562",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E19",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 8601 [FAA00000000000000000000000EX8601.0001]",
+      "source_id": "FAA00000000000000000000000EX8601.0001",
+      "referencia_bruta": "Part 25.526",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.562"
+        }
+      ],
+      "motivo": "typo, correto é § 25.562",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E20",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 8602 [FAA00000000000000000000000EX8602.0001]",
+      "source_id": "FAA00000000000000000000000EX8602.0001",
+      "referencia_bruta": "Part 25.526",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.562"
+        }
+      ],
+      "motivo": "typo, correto é § 25.562",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E21",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 9856 [FAA00000000000000000000000EX9856.0001]",
+      "source_id": "FAA00000000000000000000000EX9856.0001",
+      "referencia_bruta": "Part 25.141(b)",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.1415"
+        }
+      ],
+      "motivo": "typo, correto é § 25.1415(b)",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E22",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "EXEMPTION 23894 [FAA0000000000000000000000EX23894.0001]",
+      "source_id": "FAA0000000000000000000000EX23894.0001",
+      "referencia_bruta": "25.00",
+      "alvo_corrigido": [
+        {
+          "doc_type": "CAR_4B",
+          "section": "4b.362",
+          "note": "4b.362(c) Amdt 4b-5"
+        },
+        {
+          "doc_type": "CAR_4B",
+          "section": "4b.383",
+          "note": "4b.383(e) Amdt 4b-10"
+        },
+        {
+          "doc_type": "CAR_4B",
+          "section": "4b.651",
+          "note": "4b.651(d)(3)(i) Amdt 4b-9"
+        }
+      ],
+      "motivo": "Embora a isenção cite alguns FAR, ela trata de aeronave com base antiga, CAR. Os requisitos afetados são: Civil Air Regulations (CAR) 4b.362(c) [Amendment 4b-5], 4b.383(e) [Amendment 4b-10],\nand 4b.651(d)(3)(i) [ Amendment 4b-9]",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E23",
+      "acao": "correct_reference",
+      "item": 2
+    },
+    {
+      "origem": "EXEMPTION 23894A [FAA000000000000000000000EX23894A.0001]",
+      "source_id": "FAA000000000000000000000EX23894A.0001",
+      "referencia_bruta": "25.00",
+      "alvo_corrigido": [
+        {
+          "doc_type": "CAR_4B",
+          "section": "4b.362",
+          "note": "4b.362(c) Amdt 4b-5"
+        },
+        {
+          "doc_type": "CAR_4B",
+          "section": "4b.383",
+          "note": "4b.383(e) Amdt 4b-10"
+        },
+        {
+          "doc_type": "CAR_4B",
+          "section": "4b.651",
+          "note": "4b.651(d)(3)(i) Amdt 4b-9"
+        }
+      ],
+      "motivo": "Embora a isenção cite alguns FAR, ela trata de aeronave com base antiga, CAR. Os requisitos afetados são: Civil Air Regulations (CAR) 4b.362(c) [Amendment 4b-5], 4b.383(e) [Amendment 4b-10],\nand 4b.651(d)(3)(i) [ Amendment 4b-9]",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E24",
+      "acao": "correct_reference",
+      "item": 2
+    },
+    {
+      "origem": "AC AC 20-136 [2DC1D31B5ADE7549862569AF006AB339]",
+      "source_id": "2DC1D31B5ADE7549862569AF006AB339",
+      "referencia_bruta": "Sec. 25.1315",
+      "alvo_corrigido": [],
+      "motivo": "Essa AC é antiga, foi superada pela AC 20-136A (https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/22195). ACs são importante manter texto das varias versões também. Já foi discutido isso. Numero da seção não aparece no corpo pois essa versão original é bem antiga, ainda sem o formato mais recente.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E25",
+      "acao": "ignore_reference",
+      "item": 5
+    },
+    {
+      "origem": "AC AC 20-136 [2DC1D31B5ADE7549862569AF006AB339]",
+      "source_id": "2DC1D31B5ADE7549862569AF006AB339",
+      "referencia_bruta": "Sec. 25.610",
+      "alvo_corrigido": [],
+      "motivo": "Essa AC é antiga, foi superada pela AC 20-136A (https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/22195). ACs são importante manter texto das varias versões também. Já foi discutido isso. Numero da seção não aparece no corpo pois essa versão original é bem antiga, ainda sem o formato mais recente.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E26",
+      "acao": "ignore_reference",
+      "item": 5
+    },
+    {
+      "origem": "AC AC 20-138D [87BEE4061F1C8D4086257CAF006B0C2C]",
+      "source_id": "87BEE4061F1C8D4086257CAF006B0C2C",
+      "referencia_bruta": "Sec. 25.131",
+      "alvo_corrigido": [],
+      "motivo": "AC 20-138D cita Title 47 CFR/FCC, não 14 CFR; resolvido sem aresta.",
+      "fonte": "Decisão manual do usuário; AC 20-138D, p. 248/261",
+      "acao": "ignore_reference",
+      "item": 7,
+      "historico": [
+        {
+          "acao": "investigate",
+          "alvo_corrigido": [],
+          "motivo": "consta sim no corpo, pag 248/261.",
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E27"
+        }
+      ],
+      "manual_override": true
+    },
+    {
+      "origem": "AC AC 20-138D [87BEE4061F1C8D4086257CAF006B0C2C]",
+      "source_id": "87BEE4061F1C8D4086257CAF006B0C2C",
+      "referencia_bruta": "Sec. 25.137",
+      "alvo_corrigido": [],
+      "motivo": "AC 20-138D cita Title 47 CFR/FCC, não 14 CFR; resolvido sem aresta.",
+      "fonte": "Decisão manual do usuário; AC 20-138D, p. 248/261",
+      "acao": "ignore_reference",
+      "item": 7,
+      "historico": [
+        {
+          "acao": "investigate",
+          "alvo_corrigido": [],
+          "motivo": "consta sim no corpo, pag 248/261.",
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E28"
+        }
+      ],
+      "manual_override": true
+    },
+    {
+      "origem": "AC AC 25-7B [A73CF232CDFDE6B08625796700695287]",
+      "source_id": "A73CF232CDFDE6B08625796700695287",
+      "referencia_bruta": "Sec. 25.108",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.107"
+        }
+      ],
+      "motivo": "a seção 25.108 não existe, typo nos metadados. Certo é 25.107",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E29",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "AIR_POLICY PS-ANM-99-2 [C180C81A53F1A1E886257B5F00696D20]",
+      "source_id": "C180C81A53F1A1E886257B5F00696D20",
+      "referencia_bruta": "Sec. 25.15",
+      "alvo_corrigido": [],
+      "motivo": "typo, § 25.15 não existe.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E30",
+      "acao": "ignore_reference",
+      "item": 5
+    },
+    {
+      "origem": "ELOS TD0764IB-T-P-1 [352595B3131D10D88625787800469FE9.0001]",
+      "source_id": "352595B3131D10D88625787800469FE9.0001",
+      "referencia_bruta": "Sec. 25.102",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.981",
+          "amendment": "25-102"
+        }
+      ],
+      "motivo": "typo nos metadados, trata-se de emenda 25-102 associada a seção 25.981(a)(b), não seção 25.102 que nem existe.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E31",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "SC 25-03-04-SC [6B146ED09FC237A286256D3D0050ABEA]",
+      "source_id": "6B146ED09FC237A286256D3D0050ABEA",
+      "referencia_bruta": "25.12",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.121"
+        }
+      ],
+      "motivo": "typo no corpo. É 25.121, seção 25.12 não existe.",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E32",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "SC 25-168-SC [164140278388D8E186256BE30066C71F]",
+      "source_id": "164140278388D8E186256BE30066C71F",
+      "referencia_bruta": "25.329",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.1329"
+        }
+      ],
+      "motivo": "Correção manual de Fabiano: 25.329 → 25.1329 (autopilot).",
+      "fonte": "Decisão manual de Fabiano; FR64-13261, 24/12/1964, §25.1329",
+      "acao": "correct_reference",
+      "item": 7,
+      "historico": [
+        {
+          "acao": "investigate",
+          "alvo_corrigido": [],
+          "motivo": "está no corpo sim. Segue trecho: \n\"2. For the Model G-1159A Airplane\n\n14 CFR part 25 effective February 1, 1965, and Amendments 25-2 through 25-8, 25-10, 25-12, 25-16 through 25-22, 25-24, 25-26, 25-27, 25-29 through 25-34, 25-37, 25-40 (as applicable to a new APU installation);\n\nSec. 25.329 of Part 25 dated February 1, 1965 (as applied to a new autopilot installation);\n\nSec. 25.581 (lightning protection) of Amendment 25-23;\"",
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E33"
+        }
+      ],
+      "manual_override": true
+    },
+    {
+      "origem": "SC 25-359-SC [C6CACE98956A1BB186257372006897DB]",
+      "source_id": "C6CACE98956A1BB186257372006897DB",
+      "referencia_bruta": "25.283",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.863"
+        }
+      ],
+      "motivo": "está no corpo sim. Segue trecho: \n\"(4) Installations of lithium ion batteries must meet the requirements of 14 CFR 25.863(a) through (d).\nThe proposal states that the certification requirements of Sec. 25.283 [Sec. 25.863] must be complied with; \"",
+      "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E34",
+      "acao": "correct_reference",
+      "item": 1
+    },
+    {
+      "origem": "SC 25-ANM-122 [8E0391ECE39456ED86256BDE00707822]",
+      "source_id": "8E0391ECE39456ED86256BDE00707822",
+      "referencia_bruta": "25.329",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.1329"
+        }
+      ],
+      "motivo": "Correção manual de Fabiano: 25.329 → 25.1329 (autopilot).",
+      "fonte": "Decisão manual de Fabiano; FR64-13261, 24/12/1964, §25.1329",
+      "acao": "correct_reference",
+      "item": 7,
+      "historico": [
+        {
+          "acao": "investigate",
+          "alvo_corrigido": [],
+          "motivo": "está no corpo sim. Segue trecho: \n\"Part 25 of the FAR, effective February 1, 1965, as amended by Amendments 25-1 through 25-8, 25-10, 25-12, 25-16 through 25-22, 25-24, 25-26, 25-27, 25-29 through 25-31, 25-34, 25-37, 25-40 (as applicable to a new APU installation); Sec. 25.1309, as amended by Amendment 25-41, and Sec. 25.329 (as applied to a new autopilot installation), \"",
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E35"
+        }
+      ],
+      "manual_override": true
+    },
+    {
+      "origem": "SC 25-ANM-94 [F4CEC8C3BE014D9B86256BD800640CF1]",
+      "source_id": "F4CEC8C3BE014D9B86256BD800640CF1",
+      "referencia_bruta": "25.122",
+      "alvo_corrigido": [
+        {
+          "doc_type": "FAR",
+          "section": "25.121"
+        }
+      ],
+      "motivo": "Correção manual: FR 25-62 cita 25.121(d); 25.122 na SC é referência incorreta.",
+      "fonte": "Decisão manual do usuário; FR 25-62; https://drs.faa.gov/browse/excelExternalWindow/A547FEF8079E8B89862568E7005B51CA.0001",
+      "acao": "correct_reference",
+      "item": 7,
+      "historico": [
+        {
+          "acao": "investigate",
+          "alvo_corrigido": [],
+          "motivo": "está no corpo sim. Segue trecho:\n\"As stated in the preamble to Amendment 25-62:\n\n\"In regard to ATTCS credit for approach climb and go-around maneuvers, current regulations preclude a higher thrust for the approach climb (Sec. 25.122(d)) than for the landing climb (Sec. 25.119). ....\"\"",
+          "fonte": "docs/xlsx/revisao_manual_relacoes_decisoes.xlsx Casos!E36"
+        }
+      ],
+      "manual_override": true
+    }
+  ]
+}

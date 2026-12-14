@@ -67,7 +67,7 @@ def build_mapping(cfg: dict | None = None) -> dict:
 
 def build_relations_mapping() -> dict:
     return {"dynamic": "strict", "properties": {name: {"type": "keyword"} for name in (
-        "relation_id", "relation_type", "source_id", "source_type", "target_id", "target_type", "evidence", "source_file")}}
+        "relation_id", "relation_type", "source_id", "source_type", "target_id", "target_type", "evidence", "source_file", "note")}}
 
 
 def create_index(dry_run: bool = True, cfg: dict | None = None) -> dict:

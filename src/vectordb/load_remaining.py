@@ -25,7 +25,7 @@ from utils.config import get_config
 
 
 ORDER = ('NPRM', 'SC', 'AIR_POLICY', 'AC', 'EXEMPTION', 'ELOS')
-EXPECTED = dict(zip(ORDER, (185, 946, 230, 416, 928, 1482)))
+EXPECTED = dict(zip(ORDER, (185, 946, 230, 416, 922, 1482)))
 RELATIONS = ('proposed_by', 'references_section', 'references_document', 'corrects')
 
 

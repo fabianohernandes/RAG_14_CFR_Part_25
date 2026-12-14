@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 from src.ingestion import capture_nprm, capture_part25, capture_sc
 from src.ingestion import download_ac, download_elos, download_exemptions
 from src.ingestion import fix_policies_meta
-from src.ingestion.descartes_drs import FAR_DESCARTES_CONHECIDOS
+from src.ingestion.descartes_drs import FAR_DESCARTES_CONHECIDOS, excluded_guids
 from src.ingestion.drs_client import DRSClient
 from src.ingestion.inventario_drs import LOCAL_SOURCES, filters_for, normalize_guid
 from utils.config import get_config
@@ -348,7 +348,10 @@ def main(argv=None):
                 print(f"{kind}: sobrando={len(inventory.get('sobrando', []))} (só reportado)")
                 candidates = []
                 for guid in wanted:
-                    if kind == "FAR" and guid in FAR_DESCARTES_CONHECIDOS:
+                    if guid in excluded_guids(cfg, kind):
+                        report['descartes_conhecidos'].append({'doc_guid': guid, 'motivo': 'Exclusão manual no config'})
+                        stats['pulados'] += 1
+                    elif kind == "FAR" and guid in FAR_DESCARTES_CONHECIDOS:
                         report["descartes_conhecidos"].append({"doc_guid": guid, "motivo": FAR_DESCARTES_CONHECIDOS[guid]})
                         stats["pulados"] += 1
                     elif guid in index_by_id and (not meta_name or guid in meta_by_id):

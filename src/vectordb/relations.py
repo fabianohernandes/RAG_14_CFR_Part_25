@@ -9,6 +9,7 @@ import re
 from difflib import SequenceMatcher
 
 from src.vectordb.corpus_documents import SECTION_REF, date_value, read_jsonl, strings
+from src.ingestion.correcoes_referencias import load_corrections
 
 
 RELATION_TYPES=('derived_from','proposed_by','supersedes','references_section','references_document','corrects')
@@ -33,6 +34,56 @@ def policy_review_exclusions(records):
 def reference_texts(raw):
     return [text for key, value in raw.items() if key.startswith(('ref_', 'cfr_'))
             for text in strings(value)]
+
+
+def normalize_ac_number(value):
+    value = re.sub(r'\s+', ' ', str(value).upper().replace('–', '-').replace('—', '-')).strip()
+    value = re.sub(r'^AC\s*', '', value)
+    if not re.match(r'^\d', value):
+        return None
+    value = re.sub(r'\bCHG\s*(\d+)', r'CHG \1', value)
+    return 'AC ' + value
+
+
+def ac_supersedes(records):
+    """Resolve explicit cancellation links only; never infer a predecessor from dates."""
+    acs = [r for r in records if r['_source']['doc_type'] == 'AC']
+    by_number = defaultdict(list)
+    for row in acs:
+        by_number[normalize_ac_number(row['_source']['doc_number'])].append(row)
+    links, unresolved = {}, []
+    for row in acs:
+        for field in ('cancels', 'cancelled_by'):
+            for raw in strings(row['record'].get(field) or (row['record'].get('cancelledBy') if field=='cancelled_by' else None)):
+                number = normalize_ac_number(raw)
+                candidates = by_number.get(number, []) if number else []
+                reason = None
+                if not number: reason = 'non_ac_cancellation_reference'
+                elif not candidates: reason = 'cancelled_ac_not_in_corpus'
+                elif len(candidates) != 1: reason = 'cancelled_ac_number_ambiguous'
+                elif candidates[0]['_id'] == row['_id']: reason = 'self_cancellation'
+                if reason:
+                    unresolved.append((row, raw, reason)); continue
+                newer, older = (row, candidates[0]) if field=='cancels' else (candidates[0], row)
+                new_date = date_value(newer['record'].get('issue_date'))
+                old_date = date_value(older['record'].get('issue_date'))
+                if new_date and old_date and new_date < old_date:
+                    unresolved.append((row, raw, 'cancellation_date_conflict')); continue
+                links[(newer['_id'], older['_id'])] = (newer, older)
+    # Reject cycles in explicit source metadata rather than materializing a cyclic chain.
+    graph = defaultdict(set)
+    for source, target in links: graph[source].add(target)
+    def reaches(start, target, visited=None):
+        visited = set() if visited is None else visited
+        if start == target: return True
+        if start in visited: return False
+        visited.add(start)
+        return any(reaches(child, target, visited) for child in graph[start])
+    valid = []
+    for (source, target), (newer, older) in links.items():
+        if reaches(target, source): unresolved.append((newer, older['_source']['doc_number'], 'cancellation_cycle'))
+        else: valid.append((newer, older))
+    return valid, unresolved
 
 
 def relation_references(item):
@@ -87,6 +138,10 @@ def correction_targets(item, records):
 
 
 def build_relations(records,cfg):
+    corrections = load_corrections(cfg)
+    manual_by_source = defaultdict(list)
+    for correction in corrections:
+        manual_by_source[correction['source_id']].append(correction)
     by_id={r['_id']:r for r in records}
     by_source=defaultdict(list);far_sections=defaultdict(list);fr_documents=defaultdict(list)
     for item in records:
@@ -94,6 +149,9 @@ def build_relations(records,cfg):
         by_source[(kind,doc['source_record_id'])].append(item)
         if kind=='FAR':far_sections[doc['section']].append(item)
         if doc.get('fr_document_number'):fr_documents[doc['fr_document_number']].append(item)
+    closed_ids = {r['source_id'] for r in corrections if r['acao']=='closed_without_edge'}
+    closed_car_records = {by_id[k]['_source']['source_record_id'] for k in closed_ids
+                          if k in by_id and by_id[k]['_source']['doc_type']=='CAR_4B'}
     edges={}; unresolved={}
 
     def missing(kind,source,source_type,target,target_type,reason,source_file):
@@ -101,7 +159,7 @@ def build_relations(records,cfg):
              'target_reference':str(target or ''),'target_type':target_type,'reason':reason,'source_file':source_file}
         unresolved[tuple(row.values())]=row
 
-    def edge(kind,source,target,evidence,source_file):
+    def edge(kind,source,target,evidence,source_file,note=None):
         if source not in by_id or target not in by_id:
             missing(kind,source,by_id.get(source,{}).get('_source',{}).get('doc_type',''),target,'',
                     'endpoint_not_in_documents',source_file);return
@@ -113,6 +171,8 @@ def build_relations(records,cfg):
         edges[key]={'relation_id':relation_id,'relation_type':kind,'source_id':source,
                     'source_type':by_id[source]['_source']['doc_type'],'target_id':target,
                     'target_type':by_id[target]['_source']['doc_type'],'evidence':evidence,'source_file':source_file}
+        if note:
+            edges[key]['note'] = note
 
     def resolve_source(kind,identifier):
         candidates=by_source.get((kind,str(identifier)),[])
@@ -122,8 +182,12 @@ def build_relations(records,cfg):
     for relation in read_jsonl(path) if path.exists() else []:
         old=relation.get('relacao')
         if old not in ('herda_de','motivada_por','no_processo'):continue
+        if old=='herda_de' and relation.get('destino_id') in closed_car_records:continue
         kind='derived_from' if old=='herda_de' else 'proposed_by'
         source=resolve_source('FAR',relation.get('origem_id'))
+        replacement = next((r for r in manual_by_source.get(source['_id'] if source else '', [])
+                            if r['acao'] == 'replace_nprm' and old == 'motivada_por'
+                            and r['referencia_bruta'] == relation.get('destino_notice')), None)
         target_type='CAR_4B' if old=='herda_de' else 'NPRM'
         candidates=by_source.get((target_type,str(relation.get('destino_id'))),[])
         # Historical graph rows keep destino_id=null for formerly absent NPRMs.
@@ -135,6 +199,12 @@ def build_relations(records,cfg):
                 candidates = [r for r in records if r['_source']['doc_type'] == 'NPRM'
                               and r['_source']['doc_number'] == notice
                               and str(r['record'].get('docket') or '').strip() == docket]
+        if replacement:
+            target = replacement['alvo_corrigido'][0]
+            candidates = [r for r in records if r['_source']['doc_type'] == 'NPRM'
+                          and r['_source']['doc_number'] == target['notice']
+                          and str(r['record'].get('docket')) == target['docket']
+                          and str(source['record'].get('final_rule_docket')) == target['docket']]
         if old=='herda_de':
             candidates=[r for r in candidates if r['_source']['doc_subtype']=='regulation'
                         and (not relation.get('destino_titulo') or r['_source']['title']==relation['destino_titulo'])]
@@ -144,10 +214,11 @@ def build_relations(records,cfg):
                     ('target_missing' if not candidates else 'target_ambiguous'),path.name)
             continue
         target=candidates[0]
-        evidence=('manual' if relation.get('confianca')=='override_manual' else
+        evidence=('manual' if replacement or relation.get('confianca')=='override_manual' else
                   'official' if old=='herda_de' else 'derived')
-        edge(kind,source['_id'],target['_id'],evidence,path.name)
-        if kind=='proposed_by':edge(kind,target['_id'],source['_id'],evidence,path.name)
+        provenance = replacement['fonte'] if replacement else path.name
+        edge(kind,source['_id'],target['_id'],evidence,provenance)
+        if kind=='proposed_by':edge(kind,target['_id'],source['_id'],evidence,provenance)
 
     map_path=cfg['paths']['car_dir']/'mapa_canonico_4b_para_25.json'
     correspondence=json.loads(map_path.read_text(encoding='utf-8-sig')) if map_path.exists() else {}
@@ -156,7 +227,9 @@ def build_relations(records,cfg):
         doc=item['_source']
         if doc['doc_type']!='CAR_4B':continue
         if item['_id'] in excluded_policies:continue
+        if item['_id'] in closed_ids:continue
         override = MANUAL_CORRESPONDENCE.get(doc['source_record_id']) if doc.get('doc_subtype') == 'regulation' else None
+        controlled = next((r for r in manual_by_source.get(item['_id'], []) if r['acao']=='canonical_map'), None)
         section=override[0] if override else correspondence.get(doc['source_record_id'])
         if section=='NOT_A_RULE':continue
         candidates=far_sections.get(section,[])
@@ -168,10 +241,11 @@ def build_relations(records,cfg):
             source=min(dated,key=lambda r:(r['_source']['effective_date'],r['_id'])) if dated else None
         if source is None:
             missing('derived_from','','FAR',item['_id'],'CAR_4B',
+                    f'capture_required:{section}' if controlled else
                     'correspondence_missing' if section is None else f'far_section_missing_or_ambiguous:{section}',map_path.name)
         else:edge('derived_from',source['_id'],item['_id'],
-                  'manual' if override or doc['section']=='4b.270' else 'official',
-                  override[1] if override else map_path.name)
+                  'manual' if override or controlled or doc['section']=='4b.270' else 'official',
+                  override[1] if override else controlled.get('fonte_mapa', map_path.name) if controlled else map_path.name)
 
     for section,versions in far_sections.items():
         dated=sorted((r for r in versions if r['_source'].get('effective_date')),
@@ -184,6 +258,12 @@ def build_relations(records,cfg):
                 missing('supersedes',current['_id'],'FAR',section,'FAR','same_effective_date_ambiguous',current['source_file'])
             else:edge('supersedes',current['_id'],previous['_id'],'derived',current['source_file'])
 
+    ac_links, ac_missing = ac_supersedes(records)
+    for newer, older in ac_links:
+        edge('supersedes', newer['_id'], older['_id'], 'official', newer['source_file'])
+    for row, raw, reason in ac_missing:
+        missing('supersedes', row['_id'], 'AC', raw, 'AC', reason, row['source_file'])
+
     for item in records:
         doc=item['_source'];kind=doc['doc_type']
         if kind not in ('SC','ELOS','EXEMPTION','AC','AIR_POLICY'):continue
@@ -191,6 +271,32 @@ def build_relations(records,cfg):
         date=next((date_value(raw.get(k)) for k in ('issue_date','publish_date','effective_date','petition_date')
                    if date_value(raw.get(k))),None)
         sections, document_numbers = relation_references(item)
+        for correction in manual_by_source.get(item['_id'], []):
+            if correction['acao'] not in ('correct_reference', 'ignore_reference'):
+                continue
+            sections.difference_update(SECTION_REF.findall(correction['referencia_bruta']))
+            for target in correction['alvo_corrigido']:
+                if target['doc_type'] == 'FAR':
+                    sections.discard(target['section'])
+                if target['doc_type'] == 'CAR_4B':
+                    targets = [r for r in by_source.get(('CAR_4B', target['section']), [])
+                               if r['_source']['doc_subtype'] == 'regulation']
+                else:
+                    versions = far_sections.get(target['section'], [])
+                    if target.get('amendment'):
+                        targets = [r for r in versions if r['_source'].get('amendment') == target['amendment']]
+                    else:
+                        eligible = [r for r in versions if date and r['_source'].get('effective_date')
+                                    and r['_source']['effective_date'] <= date]
+                        latest = max((r['_source']['effective_date'] for r in eligible), default=None)
+                        targets = ([r for r in eligible if r['_source']['effective_date']==latest] if eligible
+                                   else [r for r in versions if r['_source']['is_current']])
+                if len(targets) == 1:
+                    edge('references_section', item['_id'], targets[0]['_id'], 'manual',
+                         correction['fonte'], target.get('note'))
+                else:
+                    missing('references_section', item['_id'], kind, target['section'], target['doc_type'],
+                            'manual_target_missing_or_ambiguous', correction['fonte'])
         for number in sorted(document_numbers):
             targets = [r for r in records if r['_source']['doc_type'] == 'SC'
                        and r['_source']['doc_number'] == number]

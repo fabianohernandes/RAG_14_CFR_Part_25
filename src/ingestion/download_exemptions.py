@@ -223,9 +223,12 @@ def _setup_output():
 
 
 def main():
+    from src.ingestion.descartes_drs import excluded_guids, normalized_guid
+    from utils.config import get_config
     _setup_output()
     records = xlsx_to_records(XLSX_PATH)
-    records = [r for r in records if r.get("guid")]
+    excluded = excluded_guids(get_config(), 'EXEMPTION')
+    records = [r for r in records if r.get("guid") and normalized_guid(r['guid']) not in excluded]
     log.info(f"Com GUID: {len(records)}")
 
     # Resume: já processados COM conteúdo

@@ -9,6 +9,7 @@ import json
 import re
 
 from src.chunking.chunker import TokenCounter, chunk_record
+from src.ingestion.descartes_drs import excluded_guids, normalized_guid
 
 
 SOURCES = {
@@ -59,6 +60,8 @@ def build_documents(cfg, *, types=None, limit=None, counter=None, on_error=None)
     for kind in types:
         directory,filename=SOURCES[kind]
         rows=read_jsonl(cfg['paths'][directory]/filename)
+        excluded = excluded_guids(cfg, kind)
+        rows = [r for r in rows if normalized_guid(r.get('doc_guid') or r.get('guid')) not in excluded]
         counts=Counter(str(row.get('section')) for row in rows) if kind=='CAR_4B' else {}
         sequence=Counter(); assigned=defaultdict(list)
         for ordinal,row in enumerate(rows):

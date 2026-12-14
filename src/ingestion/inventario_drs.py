@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 
 from src.ingestion.drs_client import DRSClient
-from src.ingestion.descartes_drs import FAR_DESCARTES_CONHECIDOS
+from src.ingestion.descartes_drs import FAR_DESCARTES_CONHECIDOS, excluded_guids
 from utils.config import get_config
 
 
@@ -259,10 +259,11 @@ def main(argv: list[str] | None = None) -> None:
             if remote_ids is not None:
                 discarded = (remote_ids & FAR_DESCARTES_CONHECIDOS.keys()
                              if kind == "FAR" else set())
+                discarded |= remote_ids & excluded_guids(cfg, kind)
                 row["descartes_conhecidos"] = len(discarded)
                 remote_ids = remote_ids - discarded
                 if discarded:
-                    print(f"FAR: {len(discarded)} descartes conhecidos; excluídos dos faltantes")
+                    print(f"{kind}: {len(discarded)} descartes conhecidos; excluídos dos faltantes")
                 missing = sorted(remote_ids - local_ids)
                 extra = sorted(local_ids - remote_ids)
                 row.update(faltando=len(missing), sobrando=len(extra))
@@ -275,7 +276,7 @@ def main(argv: list[str] | None = None) -> None:
                     "total_drs": total, "total_local": count,
                     "faltantes": missing, "sobrando": extra,
                     "descartes_conhecidos": [
-                        {"doc_guid": guid, "motivo": FAR_DESCARTES_CONHECIDOS[guid]}
+                        {"doc_guid": guid, "motivo": FAR_DESCARTES_CONHECIDOS.get(guid, 'Exclusão manual no config')}
                         for guid in sorted(discarded)
                     ],
                 })
