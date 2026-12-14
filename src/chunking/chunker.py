@@ -264,6 +264,8 @@ def chunk_record(doc_type: str, record: dict, counter=None, settings=None) -> Ch
         main = clean_text(record.get(key) or '')
         filename = str(record.get('filename') or record.get('doc_name') or '').lower()
         source_format = 'html_text' if filename.endswith(('.html','.htm')) else 'pdf_text'
+        if doc_type == 'ELOS' and record.get('source_format') in ('ocr', 'pdf_text'):
+            source_format = record['source_format']
         if main and NUMBERED.search(main):
             units = segments(main, NUMBERED, 'section', 'body')
         elif main:
